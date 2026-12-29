@@ -21,6 +21,7 @@ local pairs_ = pairs
 local ipairs_ = ipairs
 local UserInputService2 = game:GetService("UserInputService")
 local t29 = {
+	Version = "zyrox-2",
 	Config = {
 		MainColor = Color3.fromRGB(255, 255, 255),
 		DropColor = Color3.fromRGB(200, 200, 200),
@@ -1342,6 +1343,8 @@ function t29.NewWindow(_, _, p56, p57)
 				UICorner8.CornerRadius = UDim.new(0.5, 0)
 				UICorner8.Parent = Frame10
 
+				t33.Frame = Frame8
+
 				function t33.Update(_)
 					v515()
 				end
@@ -2383,7 +2386,7 @@ function t29.NewWindow(_, _, p56, p57)
 						end
 					}
 				end
-				function t33.Slider(_, p107, p108, p109, p110, p111)
+				function t33.Slider(_, p107, p108, p109, p110, p111, step)
 					local Frame11 = Instance.new("Frame")
 					local TextLabel8 = Instance.new("TextLabel")
 					local Frame12 = Instance.new("Frame")
@@ -2499,7 +2502,9 @@ function t29.NewWindow(_, _, p56, p57)
 					local current = nil
 
 					local function setValue(value, fire)
-						value = math.floor(math.clamp(tonumber(value) or current or p108, p108, p109) + 0.5)
+						local unit = step or 1
+						value = math.clamp(tonumber(value) or current or p108, p108, p109)
+						value = tonumber(string.format("%.4f", math.clamp(math.floor(value / unit + 0.5) * unit, p108, p109)))
 
 						local ratio = p109 > p108 and math.clamp((value - p108) / (p109 - p108), 0, 1) or 0
 						local changed = value ~= current
@@ -3443,6 +3448,8 @@ function t29.NewWindow(_, _, p56, p57)
 			end
 		end
 	end
+
+	t30.Gui = ScreenGui
 
 	table.insert(t29.Windows, t30)
 
