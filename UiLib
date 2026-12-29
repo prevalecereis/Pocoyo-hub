@@ -27,7 +27,7 @@ local t29 = {
 		DropColor = Color3.fromRGB(200, 200, 200),
 		BackgroundColor = Color3.fromRGB(0, 0, 0),
 		BackgroundTransparency = 0.2,
-		["UI Size"] = UDim2.new(0.08, 380, 0.07, 220),
+		["UI Size"] = UDim2.new(0.1, 440, 0.09, 260),
 		Title = "Zyrox Hub",
 		TitleAccent = " Blox Fruits",
 		ToggleKey = Enum.KeyCode.LeftControl,
@@ -488,6 +488,7 @@ function t29.NewWindow(_, _, p56, p57)
 	TextLabel2.TextSize = 10
 	TextLabel2.TextWrapped = true
 	TextLabel2.TextXAlignment = Enum.TextXAlignment.Left
+	TextLabel2.Visible = not string.find(t29.Config.TitleAccent, TextLabel2.Text, 1, true)
 	game:GetService("TweenService")
 
 	local ImageButton = Instance.new("ImageButton")
@@ -529,6 +530,7 @@ function t29.NewWindow(_, _, p56, p57)
 	UIGradient.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, t29.Config.MainColor), ColorSequenceKeypoint.new(1, t29.Config.DropColor) })
 	UIGradient.Parent = TextLabel2
 	Frame3.Name = "MenuFrames"
+	Frame3.Visible = false
 	Frame3.Parent = Frame
 	Frame3.AnchorPoint = Vector2.new(0.5, 0)
 	Frame3.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
@@ -1186,6 +1188,7 @@ function t29.NewWindow(_, _, p56, p57)
 		end
 
 		table.insert(t30.Tabs, { Frame6, v480 })
+		Frame3.Visible = #t30.Tabs > 1
 		tabSelect = #t30.Tabs
 		TextButton.MouseButton1Click:Connect(function()
 			t30.TabSelect = tabSelect
