@@ -21,7 +21,7 @@ local pairs_ = pairs
 local ipairs_ = ipairs
 local UserInputService2 = game:GetService("UserInputService")
 local t29 = {
-	Version = "zyrox-2",
+	Version = "zyrox-3",
 	Config = {
 		MainColor = Color3.fromRGB(255, 255, 255),
 		DropColor = Color3.fromRGB(200, 200, 200),
@@ -145,6 +145,199 @@ local function attachDrag(bind, area, bar, onRatio)
 			end
 		end
 	end)
+end
+
+-- Componentes extras: parágrafo, caixa de texto e dropdown controláveis por código.
+local addExtras
+do
+	local WHITE, BLACK = Color3.fromRGB(255, 255, 255), Color3.fromRGB(12, 12, 12)
+
+	local function run(cb, ...)
+		if cb then
+			task.spawn(cb, ...)
+		end
+	end
+
+	local function new(class, parent, props)
+		local obj = Instance.new(class)
+		for k, v in pairs(props) do obj[k] = v end
+		obj.Parent = parent
+		return obj
+	end
+	local function text(class, parent, props)
+		local obj = new(class, parent, {
+			BackgroundColor3 = BLACK, BackgroundTransparency = 1, BorderSizePixel = 0,
+			Font = Enum.Font.GothamBold, TextColor3 = WHITE, TextSize = 12, TextWrapped = true,
+			TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 16,
+		})
+		for k, v in pairs(props) do obj[k] = v end
+		return obj
+	end
+	local function box(parent, height)
+		local frame = new("Frame", parent, {
+			BackgroundColor3 = BLACK, BorderSizePixel = 0, Size = UDim2.new(0.94, 0, 0, height), ZIndex = 15,
+		})
+		new("UICorner", frame, { CornerRadius = UDim.new(0, 4) })
+		new("UIStroke", frame, { Color = WHITE, Transparency = 0.85 })
+		return frame
+	end
+
+	-- Texto de várias linhas que cresce sozinho
+	local function paragraph(frame, value)
+		return text("TextLabel", frame, {
+			AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(0.92, 0, 0, 0), Text = value,
+		})
+	end
+
+	local function textbox(frame, title, default, placeholder, callback)
+		local holder = box(frame, 46)
+		text("TextLabel", holder, { Position = UDim2.new(0, 8, 0, 2), Size = UDim2.new(1, -16, 0, 18), Text = title })
+		local input = text("TextBox", holder, {
+			Position = UDim2.new(0, 8, 0, 22), Size = UDim2.new(1, -16, 0, 20), BackgroundTransparency = 0,
+			BackgroundColor3 = Color3.fromRGB(30, 30, 30), ClearTextOnFocus = false,
+			PlaceholderText = placeholder, Text = default, TextWrapped = false, ClipsDescendants = true,
+		})
+		input.FocusLost:Connect(function() run(callback, input.Text) end)
+		return input
+	end
+
+	local function toList(options)
+		local list = {}
+		if type(options) ~= "table" then return list end
+		if options[1] ~= nil then
+			for _, v in ipairs(options) do list[#list + 1] = v end
+		else
+			for k in pairs(options) do list[#list + 1] = k end
+			table.sort(list)
+		end
+		return list
+	end
+
+	local function dropdown(frame, c)
+		local multi, title = c.MultiSelect == true, tostring(c.Name or c.Title or "-")
+		local options = toList(c.Options)
+		local map = type(c.Default) == "table" and c.Default or {}
+		local selected, open, h = nil, false, {}
+
+		local holder = box(frame, 28)
+		holder.ClipsDescendants = true
+		local header = text("TextButton", holder, {
+			Position = UDim2.new(0, 8, 0, 0), Size = UDim2.new(1, -16, 0, 28), TextWrapped = false,
+			TextTruncate = Enum.TextTruncate.AtEnd, AutoButtonColor = false,
+		})
+		local search = text("TextBox", holder, {
+			Position = UDim2.new(0, 8, 0, 30), Size = UDim2.new(1, -16, 0, 20), BackgroundTransparency = 0,
+			BackgroundColor3 = Color3.fromRGB(30, 30, 30), PlaceholderText = "Search...", Text = "",
+			ClearTextOnFocus = false, Visible = false,
+		})
+		local scroll = new("ScrollingFrame", holder, {
+			Position = UDim2.new(0, 8, 0, 54), BackgroundTransparency = 1, BorderSizePixel = 0,
+			ScrollBarThickness = 4, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
+			ZIndex = 16, Visible = false,
+		})
+		new("UIListLayout", scroll, { Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder })
+
+		local function isOn(name)
+			if multi then return map[name] == true end
+			return selected == name
+		end
+		local function refresh()
+			local shown = {}
+			for _, name in ipairs(options) do
+				if isOn(name) then shown[#shown + 1] = tostring(name) end
+			end
+			header.Text = title .. ": " .. table.concat(shown, ", ") .. (open and "  ▲" or "  ▼")
+			for _, item in ipairs(scroll:GetChildren()) do
+				if item:IsA("TextButton") then
+					local on = isOn(options[item.LayoutOrder])
+					item.BackgroundColor3 = on and WHITE or Color3.fromRGB(30, 30, 30)
+					item.TextColor3 = on and BLACK or WHITE
+				end
+			end
+		end
+		local function resize()
+			local rows = math.min(#options, 6) * 23
+			scroll.Size = UDim2.new(1, -16, 0, rows)
+			search.Visible, scroll.Visible = open, open
+			holder.Size = UDim2.new(0.94, 0, 0, open and (60 + rows) or 28)
+			refresh()
+		end
+		local function choose(name, state)
+			if not table.find(options, name) then return false end
+			if multi then
+				map[name] = state or nil
+			else
+				selected = name
+			end
+			refresh()
+			run(c.Callback, multi and map or name)
+			return true
+		end
+		local function build()
+			for _, item in ipairs(scroll:GetChildren()) do
+				if item:IsA("TextButton") then item:Destroy() end
+			end
+			for index, name in ipairs(options) do
+				local item = text("TextButton", scroll, {
+					LayoutOrder = index, Size = UDim2.new(1, -8, 0, 20), BackgroundTransparency = 0,
+					Text = "  " .. tostring(name), TextWrapped = false,
+				})
+				new("UICorner", item, { CornerRadius = UDim.new(0, 4) })
+				item.MouseButton1Click:Connect(function()
+					if not multi then open = false end
+					choose(name, not map[name])
+					resize()
+				end)
+			end
+			resize()
+		end
+
+		header.MouseButton1Click:Connect(function()
+			open = not open
+			resize()
+		end)
+		search:GetPropertyChangedSignal("Text"):Connect(function()
+			local query = string.lower(search.Text)
+			for _, item in ipairs(scroll:GetChildren()) do
+				if item:IsA("TextButton") then
+					item.Visible = string.find(string.lower(item.Text), query, 1, true) ~= nil
+				end
+			end
+		end)
+
+		function h:Activate(name)
+			return choose(name, not map[name])
+		end
+		function h:Set(v)
+			if type(v) ~= "table" then h:Activate(v) return end
+			options = toList(v)
+			for k in pairs(map) do map[k] = nil end
+			search.Text = ""
+			build()
+		end
+
+		build()
+		if multi then
+			local wanted = {}
+			for k, v in pairs(map) do if v then wanted[#wanted + 1] = k end end
+			for _, name in ipairs(wanted) do choose(name, true) end
+		elseif c.Default ~= nil then
+			choose(c.Default)
+		end
+		return h
+	end
+
+	function addExtras(section, frame)
+		function section.Paragraph(_, value)
+			return paragraph(frame, value)
+		end
+		function section.Input(_, title, default, placeholder, callback)
+			return textbox(frame, title, default, placeholder, callback)
+		end
+		function section.Select(_, options)
+			return dropdown(frame, options)
+		end
+	end
 end
 
 function t29.NewWindow(_, _, p56, p57)
@@ -1343,7 +1536,7 @@ function t29.NewWindow(_, _, p56, p57)
 				UICorner8.CornerRadius = UDim.new(0.5, 0)
 				UICorner8.Parent = Frame10
 
-				t33.Frame = Frame8
+				addExtras(t33, Frame8)
 
 				function t33.Update(_)
 					v515()
