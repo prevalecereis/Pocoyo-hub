@@ -1,0 +1,3538 @@
+--[[
+	UILib.lua  -  biblioteca de UI.
+
+	Uso:
+		local UILib = loadstring(readfile("UILib.lua"))()      -- ou HttpGet do seu repositório
+		UILib:SetConfig({ Title = "Zyrox Hub", TitleAccent = " Blox Fruits" })   -- opcional
+		local win  = UILib:NewWindow("", "descrição", "rbxassetid://ID")
+		local menu = win:AddMenu("", "Game : X", "ticket", "tab")
+		local tab  = menu:AddTab("Nome", ICON_ID, "descrição curta")
+		local sec  = tab:AddSection("", "Título", "Descrição", "rbxassetid://ID")
+		sec:AddToggle("Texto", false, function(state) end)
+		win:Destroy()                                           -- limpa GUIs e conexões
+
+	A biblioteca não lê nem grava _G, não salva configurações e não define globais.
+]]
+
+local TextService = game:GetService("TextService")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local pairs_ = pairs
+local ipairs_ = ipairs
+local UserInputService2 = game:GetService("UserInputService")
+local t29 = {
+	Config = {
+		MainColor = Color3.fromRGB(128, 0, 128),
+		DropColor = Color3.fromRGB(100, 0, 100),
+		["UI Size"] = UDim2.new(0.1, 400, 0.1, 250),
+		Title = "Zyrox Hub",
+		TitleAccent = " Blox Fruits",
+		ToggleKey = Enum.KeyCode.LeftControl,
+		ToggleKeyAlt = Enum.KeyCode.RightControl
+	},
+	CoreGui = game:FindFirstChild("CoreGui") or game.Players.LocalPlayer.PlayerGui,
+	Windows = {}
+}
+local protectgui_ = protectgui or (syn and syn.protect_gui or function() end)
+
+local function createTextButton(p52)
+	local TextButton = Instance.new("TextButton")
+
+	TextButton.Size = UDim2.new(1, 0, 1, 0)
+	TextButton.BackgroundTransparency = 1
+	TextButton.TextTransparency = 1
+	TextButton.Text = ""
+	TextButton.Parent = p52
+	TextButton.ZIndex = 5000
+
+	return TextButton
+end
+
+-- Mescla opções no tema. Valores ausentes mantêm o padrão. Vale para janelas criadas depois.
+function t29.SetConfig(_, overrides)
+	if type(overrides) ~= "table" then
+		return
+	end
+
+	for k, v in pairs_(overrides) do
+		t29.Config[k] = v
+	end
+end
+
+-- Destrói todas as janelas abertas por esta biblioteca.
+function t29.DestroyAll(_)
+	for i = #t29.Windows, 1, -1 do
+		local window = t29.Windows[i]
+
+		if window and window.Destroy then
+			window:Destroy()
+		end
+	end
+end
+
+function t29.GetTextSize(_, p53)
+	return TextService:GetTextSize(p53.Text, p53.TextSize, p53.Font, Vector2.new(math.huge, math.huge))
+end
+
+local function v383(p54)
+	task.spawn(function()
+		local n4 = 1
+		local UIListLayout = p54:WaitForChild("UIListLayout", 9999999)
+
+		p54.CanvasSize = UDim2.new(0, 0, 0, UIListLayout.AbsoluteContentSize.Y + n4)
+
+		local v386 = UIListLayout
+
+		UIListLayout.GetPropertyChangedSignal(v386, "AbsoluteContentSize"):Connect(function()
+			p54.CanvasSize = UDim2.new(0, 0, 0, UIListLayout.AbsoluteContentSize.Y + n4)
+		end)
+	end)
+end
+local function v387(p55)
+	task.spawn(function()
+		local n5 = 1
+		local UIListLayout = p55:WaitForChild("UIListLayout", 9999999)
+
+		p55.CanvasSize = UDim2.new(0, UIListLayout.AbsoluteContentSize.X + n5, 0, 0)
+
+		local v390 = UIListLayout
+
+		UIListLayout.GetPropertyChangedSignal(v390, "AbsoluteContentSize"):Connect(function()
+			p55.CanvasSize = UDim2.new(0, UIListLayout.AbsoluteContentSize.X + n5, 0, 0)
+		end)
+	end)
+end
+
+function t29.NewWindow(_, _, p56, p57)
+	local image = p57 or "0"
+	local t30 = {
+		Toggle = t29.Config.ToggleKey,
+		ToggleAlt = t29.Config.ToggleKeyAlt,
+		Tabs = {},
+		TabSelect = 1
+	}
+	local ScreenGui2 = nil
+	local conns = {}
+	local destroyed = false
+
+	-- Conexões em serviços globais sobrevivem à GUI; guardamos todas para o Destroy.
+	local function bind(signal, callback)
+		local connection = signal:Connect(callback)
+
+		table.insert(conns, connection)
+
+		return connection
+	end
+	local ScreenGui = Instance.new("ScreenGui")
+	local Frame = Instance.new("Frame")
+	local UICorner = Instance.new("UICorner")
+	local ImageLabel = Instance.new("ImageLabel")
+	local Frame2 = Instance.new("Frame")
+	local ImageLabel2 = Instance.new("ImageLabel")
+	local UICorner2 = Instance.new("UICorner")
+	local TextLabel = Instance.new("TextLabel")
+	local TextLabel2 = Instance.new("TextLabel")
+	local UIGradient = Instance.new("UIGradient")
+
+	Instance.new("UIGradient")
+
+	local Frame3 = Instance.new("Frame")
+	local ScrollingFrame = Instance.new("ScrollingFrame")
+	local UIListLayout = Instance.new("UIListLayout")
+	local Frame4 = Instance.new("Frame")
+	local ImageLabel3 = Instance.new("ImageLabel")
+	local UICorner3 = Instance.new("UICorner")
+	local UICorner4 = Instance.new("UICorner")
+	local Frame5 = Instance.new("Frame")
+	local UICorner5 = Instance.new("UICorner")
+
+	ScreenGui.Name = "Main"
+	ScreenGui.Parent = t29.CoreGui
+	ScreenGui.ResetOnSpawn = false
+	ScreenGui.IgnoreGuiInset = true
+	ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Global
+	protectgui_(ScreenGui)
+	Frame.Parent = ScreenGui
+	Frame.AnchorPoint = Vector2.new(0.5, 0.5)
+	Frame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+	Frame.BackgroundTransparency = 0
+	Frame.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	Frame.BorderSizePixel = 0
+	Frame.Position = UDim2.new(0.5, 0, 0.5, 0)
+	Frame.Size = UDim2.fromScale(0, 0)
+	Frame.SizeConstraint = Enum.SizeConstraint.RelativeYY
+	Frame.ClipsDescendants = true
+	TweenService:Create(Frame, TweenInfo.new(1.5), {
+		Size = t29.Config["UI Size"]
+	}):Play()
+	UICorner.Parent = Frame
+	ImageLabel.Name = "DropShadow"
+	ImageLabel.Parent = Frame
+	ImageLabel.AnchorPoint = Vector2.new(0.5, 0.5)
+	ImageLabel.BackgroundTransparency = 1
+	ImageLabel.BorderSizePixel = 0
+	ImageLabel.Position = UDim2.new(0.5, 0, 0.5, 0)
+	ImageLabel.Size = UDim2.new(1, 47, 1, 47)
+	ImageLabel.ZIndex = 0
+	ImageLabel.Image = "rbxassetid://6015897843"
+	ImageLabel.ImageColor3 = Color3.fromRGB(0, 0, 0)
+	ImageLabel.ImageTransparency = 0.5
+	ImageLabel.ScaleType = Enum.ScaleType.Slice
+	ImageLabel.SliceCenter = Rect.new(49, 49, 450, 450)
+	ImageLabel.Rotation = 0.01
+	Frame2.Name = "Topbar"
+	Frame2.Parent = Frame
+	Frame2.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	Frame2.BackgroundTransparency = 1
+	Frame2.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	Frame2.BorderSizePixel = 0
+	Frame2.Size = UDim2.new(1, 0, 0.09, 0)
+	Frame2.ZIndex = 2
+	Frame5.Parent = Frame
+	Frame5.AnchorPoint = Vector2.new(0.5, 0.5)
+	Frame5.BackgroundColor3 = Color3.fromRGB(128, 0, 128)
+	Frame5.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	Frame5.BorderSizePixel = 0
+	Frame5.BackgroundTransparency = 0.5
+	Frame5.Position = UDim2.new(0.5, 0, 0.1, 0)
+	Frame5.Size = UDim2.new(0.95, 0, 0.005, 0)
+	Frame5.ZIndex = 5
+
+	local UIGradient2 = Instance.new("UIGradient")
+
+	UIGradient2.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.new(0, 0, 0)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(221, 160, 221)), ColorSequenceKeypoint.new(1, Color3.new(0, 0, 0)) })
+	UIGradient2.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(0.6, 0), NumberSequenceKeypoint.new(1, 0.5) })
+	UIGradient2.Parent = Frame5
+	UICorner5.CornerRadius = UDim.new(0, 3)
+	UICorner5.Parent = Frame5
+	ImageLabel2.Name = "HubLogo"
+	ImageLabel2.Parent = Frame2
+	ImageLabel2.AnchorPoint = Vector2.new(0.5, 0.5)
+	ImageLabel2.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	ImageLabel2.BackgroundTransparency = 1
+	ImageLabel2.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	ImageLabel2.BorderSizePixel = 0
+	ImageLabel2.Position = UDim2.new(0.0450000018, 0, 0.6, 0)
+	ImageLabel2.Size = UDim2.new(0.899999976, 0, 0.899999976, 0)
+	ImageLabel2.SizeConstraint = Enum.SizeConstraint.RelativeYY
+	ImageLabel2.ZIndex = 3
+	ImageLabel2.Image = image
+	UICorner2.Parent = ImageLabel2
+	TextLabel.Name = "TextTitle"
+	TextLabel.Parent = Frame2
+	TextLabel.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	TextLabel.BackgroundTransparency = 1
+	TextLabel.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	TextLabel.BorderSizePixel = 0
+	TextLabel.Position = UDim2.new(0.103366353, 0, 0.2099998972, 0)
+	TextLabel.Size = UDim2.new(0.896555603, 0, 0.433997005, 0)
+	TextLabel.ZIndex = 3
+	TextLabel.Font = Enum.Font.GothamBold
+	TextLabel.Text = string.format("%s<font color='rgb(%d,%d,%d)'>%s</font>", t29.Config.Title, math.floor(t29.Config.MainColor.R * 255 + 0.5), math.floor(t29.Config.MainColor.G * 255 + 0.5), math.floor(t29.Config.MainColor.B * 255 + 0.5), t29.Config.TitleAccent)
+	TextLabel.RichText = true
+	TextLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+	TextLabel.TextScaled = true
+	TextLabel.TextSize = 14
+	TextLabel.TextWrapped = true
+	TextLabel.TextXAlignment = Enum.TextXAlignment.Left
+	TextLabel2.Name = "TextDescription"
+	TextLabel2.Parent = Frame2
+	TextLabel2.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	TextLabel2.BackgroundTransparency = 1
+	TextLabel2.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	TextLabel2.BorderSizePixel = 0
+	TextLabel2.Position = UDim2.new(0.103366353, 0, 0.65399694, 0)
+	TextLabel2.Size = UDim2.new(0, 80, 0.300000012, 0)
+	TextLabel2.ZIndex = 3
+	TextLabel2.Font = Enum.Font.GothamBold
+	TextLabel2.Text = p56 or "..."
+	TextLabel2.TextColor3 = Color3.fromRGB(255, 255, 255)
+	TextLabel2.TextScaled = false
+	TextLabel2.TextSize = 10
+	TextLabel2.TextWrapped = true
+	TextLabel2.TextXAlignment = Enum.TextXAlignment.Left
+	game:GetService("TweenService")
+
+	local ImageButton = Instance.new("ImageButton")
+
+	ImageButton.Name = "Exit"
+	ImageButton.Parent = Frame2
+	ImageButton.AnchorPoint = Vector2.new(1, 0)
+	ImageButton.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	ImageButton.BackgroundTransparency = 1
+	ImageButton.BorderSizePixel = 0
+	ImageButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	ImageButton.Position = UDim2.new(1, -8, 0, 10)
+	ImageButton.Size = UDim2.new(0, 20, 0, 20)
+	ImageButton.Image = "rbxassetid://10747384394"
+
+	local ImageButton2 = Instance.new("ImageButton")
+
+	ImageButton2.Name = "Minimize"
+	ImageButton2.Parent = Frame2
+	ImageButton2.AnchorPoint = Vector2.new(1, 0)
+	ImageButton2.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	ImageButton2.BackgroundTransparency = 1
+	ImageButton2.BorderSizePixel = 0
+	ImageButton2.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	ImageButton2.Position = UDim2.new(1, -33, 0, 10)
+	ImageButton2.Size = UDim2.new(0, 20, 0, 20)
+	ImageButton2.Image = "rbxassetid://10734896206"
+	ImageButton2.MouseButton1Click:Connect(function() end)
+	ImageButton.MouseButton1Click:Connect(function()
+		t30:Destroy()
+	end);
+	(function()
+		local textSize = t29:GetTextSize(TextLabel2)
+
+		TweenService:Create(TextLabel2, TweenInfo.new(0.5), {
+			Size = UDim2.new(0, textSize.X, 0.3, 0)
+		}):Play()
+	end)()
+	UIGradient.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, t29.Config.MainColor), ColorSequenceKeypoint.new(1, t29.Config.DropColor) })
+	UIGradient.Parent = TextLabel2
+	Frame3.Name = "MenuFrames"
+	Frame3.Parent = Frame
+	Frame3.AnchorPoint = Vector2.new(0.5, 0)
+	Frame3.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	Frame3.BackgroundTransparency = 1
+	Frame3.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	Frame3.BorderSizePixel = 0
+	Frame3.Position = UDim2.new(0.5, 0, 0.075000003, 0)
+	Frame3.Size = UDim2.new(0.949999988, 0, 0.0799999982, 0)
+	Frame3.ZIndex = 2
+	ScrollingFrame.Name = "MenuScroll"
+	ScrollingFrame.Parent = Frame3
+	ScrollingFrame.Active = true
+	ScrollingFrame.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	ScrollingFrame.BackgroundTransparency = 1
+	ScrollingFrame.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	ScrollingFrame.BorderSizePixel = 0
+	ScrollingFrame.Size = UDim2.new(1, 0, 1, 0)
+	ScrollingFrame.ZIndex = 3
+	ScrollingFrame.CanvasSize = UDim2.new(2, 0, 0, 0)
+	ScrollingFrame.ScrollBarThickness = 0
+	ScrollingFrame.TopImage = ""
+	v387(ScrollingFrame)
+	UIListLayout.Parent = ScrollingFrame
+	UIListLayout.FillDirection = Enum.FillDirection.Horizontal
+	UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	UIListLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+	UIListLayout.Padding = UDim.new(0, 8)
+	Frame4.Name = "CloseUI"
+	Frame4.Parent = Frame
+	Frame4.AnchorPoint = Vector2.new(0.5, 0.5)
+	Frame4.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+	Frame4.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	Frame4.BorderSizePixel = 0
+	Frame4.Position = UDim2.new(0.5, 0, 0.5, 0)
+	Frame4.Visible = false
+	Frame4.ZIndex = 45
+	Frame4.Size = UDim2.fromScale(1, 1)
+	TweenService:Create(Frame4, TweenInfo.new(2, Enum.EasingStyle.Quint, Enum.EasingDirection.In), {
+		Size = UDim2.fromScale(0, 0)
+	}):Play()
+	ImageLabel3.Name = "HubLogo"
+	ImageLabel3.Parent = Frame4
+	ImageLabel3.AnchorPoint = Vector2.new(0.5, 0.5)
+	ImageLabel3.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	ImageLabel3.BackgroundTransparency = 1
+	ImageLabel3.BorderColor3 = Color3.fromRGB(0, 0, 0)
+	ImageLabel3.BorderSizePixel = 0
+	ImageLabel3.Position = UDim2.new(0.5, 0, 0.5, 0)
+	ImageLabel3.Size = UDim2.new(0.25, 0, 0.25, 0)
+	ImageLabel3.SizeConstraint = Enum.SizeConstraint.RelativeYY
+	ImageLabel3.ZIndex = 55
+	ImageLabel3.Image = image
+	UICorner3.Parent = ImageLabel3
+	UICorner4.Parent = Frame4
+
+	local UIStroke = Instance.new("UIStroke")
+
+	UIStroke.Color = Color3.fromRGB(37, 37, 37)
+	UIStroke.Parent = Frame4
+
+	local u417 = nil
+	local n6 = 0.1
+	local Position = nil
+	local Position2 = nil
+	local u421 = true
+	local v422 = Frame
+
+	Frame.GetPropertyChangedSignal(v422, "Size"):Connect(function()
+		if Frame.Size.X.Scale > 0 then
+			Frame.Visible = true
+		else
+			Frame.Visible = false
+		end
+	end)
+
+	local v423 = Frame4
+
+	Frame4.GetPropertyChangedSignal(v423, "Size"):Connect(function()
+		if Frame4.Size.X.Scale > 0 then
+			Frame4.Visible = true
+		else
+			Frame4.Visible = false
+		end
+	end)
+
+	local function v424(p58)
+		if p58 then
+			TweenService:Create(Frame, TweenInfo.new(0.5), {
+				Size = t29.Config["UI Size"]
+			}):Play()
+			TweenService:Create(Frame4, TweenInfo.new(1, Enum.EasingStyle.Quint, Enum.EasingDirection.In), {
+				Size = UDim2.fromScale(0, 0)
+			}):Play()
+		else
+			TweenService:Create(Frame, TweenInfo.new(1, Enum.EasingStyle.Quint, Enum.EasingDirection.In), {
+				Size = UDim2.fromScale(0, 0)
+			}):Play()
+			TweenService:Create(Frame4, TweenInfo.new(0.5), {
+				Size = UDim2.fromScale(1, 1)
+			}):Play()
+		end
+	end
+
+	task.spawn(function()
+		ScreenGui2 = Instance.new("ScreenGui")
+		local Frame6 = Instance.new("Frame")
+		local UICorner6 = Instance.new("UICorner")
+		local UIStroke2 = Instance.new("UIStroke")
+		local ImageLabel4 = Instance.new("ImageLabel")
+		local ImageLabel5 = Instance.new("ImageLabel")
+
+		ScreenGui2.Name = "Toggle"
+		ScreenGui2.Parent = t29.CoreGui or game.Players.LocalPlayer:WaitForChild("PlayerGui")
+		ScreenGui2.ZIndexBehavior = Enum.ZIndexBehavior.Global
+		Frame6.Name = "c4"
+		Frame6.Parent = ScreenGui2
+		Frame6.AnchorPoint = Vector2.new(0.5, 0.5)
+		Frame6.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+		Frame6.BorderColor3 = Color3.fromRGB(0, 0, 0)
+		Frame6.BorderSizePixel = 0
+		Frame6.Position = UDim2.new(0.120833337, 0, 0.0952890813, 0)
+		Frame6.Size = UDim2.new(0, 65, 0, 65)
+		Frame6.SizeConstraint = Enum.SizeConstraint.RelativeYY
+		Frame6.ZIndex = 67
+		UICorner6.Parent = Frame6
+		UIStroke2.Color = Color3.fromRGB(121, 121, 121)
+		UIStroke2.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		UIStroke2.Parent = Frame6
+		ImageLabel4.Name = "logo"
+		ImageLabel4.Parent = Frame6
+		ImageLabel4.AnchorPoint = Vector2.new(0.5, 0.5)
+		ImageLabel4.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+		ImageLabel4.BackgroundTransparency = 1.01
+		ImageLabel4.BorderColor3 = Color3.fromRGB(0, 0, 0)
+		ImageLabel4.BorderSizePixel = 0
+		ImageLabel4.Position = UDim2.new(0.5, 0, 0.5, 0)
+		ImageLabel4.Size = UDim2.new(0.899999976, 0, 0.899999976, 0)
+		ImageLabel4.ZIndex = 68
+		ImageLabel4.Image = image
+		ImageLabel5.Name = "DropShadow"
+		ImageLabel5.Parent = Frame6
+		ImageLabel5.AnchorPoint = Vector2.new(0.5, 0.5)
+		ImageLabel5.BackgroundTransparency = 1
+		ImageLabel5.BorderSizePixel = 0
+		ImageLabel5.Position = UDim2.new(0.5, 0, 0.5, 0)
+		ImageLabel5.Size = UDim2.new(1, 47, 1, 47)
+		ImageLabel5.ZIndex = 66
+		ImageLabel5.Image = "rbxassetid://6015897843"
+		ImageLabel5.ImageColor3 = Color3.fromRGB(0, 0, 0)
+		ImageLabel5.ImageTransparency = 0.5
+		ImageLabel5.ScaleType = Enum.ScaleType.Slice
+		ImageLabel5.SliceCenter = Rect.new(49, 49, 450, 450)
+
+		local u431 = false
+		local Position3 = nil
+		local Position4 = nil
+		local Position5 = Frame6.Position
+
+		local function v435(p59)
+			local v436 = p59.Position - Position3
+			local uDim2 = UDim2.new(Position4.X.Scale, Position4.X.Offset + v436.X, Position4.Y.Scale, Position4.Y.Offset + v436.Y)
+
+			game:GetService("TweenService"):Create(Frame6, TweenInfo.new(n6), {
+				Position = uDim2
+			}):Play()
+		end
+
+		local v438 = createTextButton(Frame6)
+
+		v438.ZIndex = 68
+		v438.MouseButton1Click:Connect(function()
+			if Position5 ~= Frame6.Position then
+				return
+			end
+
+			u421 = not u421
+			v424(u421)
+		end)
+		v438.InputBegan:Connect(function(input)
+			if not (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
+				return
+			end
+
+			u431 = true
+			Position3 = input.Position
+			Position4 = Frame6.Position
+			Position5 = Frame6.Position
+			input.Changed:Connect(function()
+				if input.UserInputState ~= Enum.UserInputState.End then
+					return
+				end
+
+				u431 = false
+			end)
+		end)
+		bind(UserInputService2.InputChanged, function(input)
+			if not ((input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) and u431) then
+				return
+			end
+
+			v435(input)
+		end)
+	end)
+
+	local function v439(p60)
+		local v440 = p60.Position - Position
+		local uDim2 = UDim2.new(Position2.X.Scale, Position2.X.Offset + v440.X, Position2.Y.Scale, Position2.Y.Offset + v440.Y)
+
+		game:GetService("TweenService"):Create(Frame, TweenInfo.new(n6), {
+			Position = uDim2
+		}):Play()
+	end
+
+	Frame2.InputBegan:Connect(function(input)
+		if not (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
+			return
+		end
+
+		u417 = true
+		Position = input.Position
+		Position2 = Frame.Position
+		input.Changed:Connect(function()
+			if input.UserInputState ~= Enum.UserInputState.End then
+				return
+			end
+
+			u417 = false
+		end)
+	end)
+	bind(UserInputService2.InputChanged, function(input)
+		if not ((input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) and u417) then
+			return
+		end
+
+		v439(input)
+	end)
+	bind(UserInputService2.InputBegan, function(input, gameProcessed)
+		if gameProcessed then
+			return
+		end
+
+		if input.KeyCode ~= t30.Toggle and input.KeyCode ~= t30.ToggleAlt then
+			return
+		end
+
+		u421 = not u421
+		v424(u421)
+	end)
+
+	function t30.AddMenu(_, p61, p62, p63, p64)
+		local v442 = p64 or "tab"
+		local t31 = {
+			Checker = {}
+		}
+		local Frame6 = Instance.new("Frame")
+		local UIAspectRatioConstraint = Instance.new("UIAspectRatioConstraint")
+		local UICorner6 = Instance.new("UICorner")
+		local ImageLabel4 = Instance.new("ImageLabel")
+		local TextLabel3 = Instance.new("TextLabel")
+		local TextLabel4 = Instance.new("TextLabel")
+		local TextButton = Instance.new("TextButton")
+
+		Frame6.Name = "MenuButton"
+		Frame6.Parent = ScrollingFrame
+		Frame6.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+		Frame6.BackgroundTransparency = 1
+		Frame6.BorderColor3 = Color3.fromRGB(0, 0, 0)
+		Frame6.BorderSizePixel = 0
+		Frame6.ClipsDescendants = false
+		Frame6.Size = UDim2.new(0.5, 0, 0.75, 0)
+		Frame6.ZIndex = 4
+		UIAspectRatioConstraint.Parent = Frame6
+		UIAspectRatioConstraint.AspectRatio = 0.1
+		UIAspectRatioConstraint.AspectType = Enum.AspectType.ScaleWithParentSize
+		UIAspectRatioConstraint.DominantAxis = Enum.DominantAxis.Height
+		TweenService:Create(UIAspectRatioConstraint, TweenInfo.new(0.3 + #t30.Tabs / 10, Enum.EasingStyle.Back), {
+			AspectRatio = 4
+		}):Play()
+		UICorner6.CornerRadius = UDim.new(0, 3)
+		UICorner6.Parent = Frame6
+		ImageLabel4.Name = "MenuLogo"
+		ImageLabel4.Parent = Frame6
+		ImageLabel4.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+		ImageLabel4.BackgroundTransparency = 1
+		ImageLabel4.BorderColor3 = Color3.fromRGB(0, 0, 0)
+		ImageLabel4.BorderSizePixel = 0
+		ImageLabel4.Size = UDim2.new(1, 0, 1, 0)
+		ImageLabel4.SizeConstraint = Enum.SizeConstraint.RelativeYY
+		ImageLabel4.ZIndex = 5
+		ImageLabel4.Image = p63
+		TextLabel3.Name = "MenuText"
+		TextLabel3.Parent = Frame6
+		TextLabel3.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+		TextLabel3.BackgroundTransparency = 1
+		TextLabel3.BorderColor3 = Color3.fromRGB(0, 0, 0)
+		TextLabel3.BorderSizePixel = 0
+		TextLabel3.Position = UDim2.new(0.010877919, 0, 0.5, 0)
+		TextLabel3.Size = UDim2.new(2.10955262, 0, 0.5, 0)
+		TextLabel3.ZIndex = 5
+		TextLabel3.Font = Enum.Font.GothamBold
+		TextLabel3.Text = p61 or "Menu"
+		TextLabel3.TextColor3 = Color3.fromRGB(100, 100, 15)
+		TextLabel3.TextTransparency = 0.8
+		TextLabel3.TextScaled = true
+		TextLabel3.TextSize = 14
+		TextLabel3.TextWrapped = true
+		TextLabel3.TextXAlignment = Enum.TextXAlignment.Left
+		TextLabel4.Name = "MenuDesc"
+		TextLabel4.Parent = Frame6
+		TextLabel4.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+		TextLabel4.BackgroundTransparency = 1
+		TextLabel4.BorderColor3 = Color3.fromRGB(0, 0, 0)
+		TextLabel4.BorderSizePixel = 0
+		TextLabel4.Position = UDim2.new(0.11100589, 0, 0.600000083, 0)
+		TextLabel4.Size = UDim2.new(2.10955262, 0, 0.349999547, 0)
+		TextLabel4.ZIndex = 5
+		TextLabel4.Font = Enum.Font.GothamBold
+		TextLabel4.Text = p62 or "Description"
+		TextLabel4.TextColor3 = Color3.fromRGB(255, 255, 255)
+		TextLabel4.TextScaled = true
+		TextLabel4.TextSize = 14
+		TextLabel4.TextTransparency = 0.8
+		TextLabel4.TextWrapped = true
+		TextLabel4.TextXAlignment = Enum.TextXAlignment.Left
+		TextButton.Name = "Button"
+		TextButton.Parent = Frame6
+		TextButton.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+		TextButton.BackgroundTransparency = 1
+		TextButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
+		TextButton.BorderSizePixel = 0
+		TextButton.Size = UDim2.new(1, 0, 1, 0)
+		TextButton.ZIndex = 25
+		TextButton.Font = Enum.Font.SourceSans
+		TextButton.Text = ""
+		TextButton.TextColor3 = Color3.fromRGB(0, 0, 0)
+		TextButton.TextSize = 14
+		TextButton.TextTransparency = 1
+
+		local Frame7 = nil
+
+		if v442:find("tab") then
+			Frame7 = Instance.new("Frame")
+
+			local Frame8 = Instance.new("Frame")
+			local Frame9 = Instance.new("Frame")
+			local UICorner7 = Instance.new("UICorner")
+			local UIStroke2 = Instance.new("UIStroke")
+			local TextLabel5 = Instance.new("TextLabel")
+			local ImageLabel5 = Instance.new("ImageLabel")
+			local UICorner8 = Instance.new("UICorner")
+			local TextBox = Instance.new("TextBox")
+			local Frame10 = Instance.new("Frame")
+			local Frame11 = Instance.new("Frame")
+			local ScrollingFrame2 = Instance.new("ScrollingFrame")
+			local UIListLayout2 = Instance.new("UIListLayout")
+			local Frame12 = Instance.new("Frame")
+
+			Frame7.Name = "PageFrames"
+			Frame7.Parent = Frame
+			Frame7.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+			Frame7.BackgroundTransparency = 1
+			Frame7.BorderColor3 = Color3.fromRGB(0, 0, 0)
+			Frame7.BorderSizePixel = 0
+			Frame7.ClipsDescendants = true
+			Frame7.Position = UDim2.new(0, 0, 0.163185388, 0)
+			Frame7.Size = UDim2.new(1, 0, 0.836814642, 0)
+			Frame7.ZIndex = 4
+			Frame8.Name = "Search"
+			Frame8.Parent = Frame7
+			Frame8.AnchorPoint = Vector2.new(0.5, 0.5)
+			Frame8.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+			Frame8.BackgroundTransparency = 1
+			Frame8.BorderColor3 = Color3.fromRGB(0, 0, 0)
+			Frame8.BorderSizePixel = 0
+			Frame8.ClipsDescendants = true
+			Frame8.Position = UDim2.new(0.187006071, 0, 0.5, 0)
+			Frame8.Size = UDim2.new(0.354012221, 0, 0.980000138, 0)
+			Frame8.ZIndex = 4
+			Frame9.Name = "SearchEngine"
+			Frame9.Parent = Frame8
+			Frame9.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+			Frame9.BorderColor3 = Color3.fromRGB(0, 0, 0)
+			Frame9.BorderSizePixel = 0
+			Frame9.ClipsDescendants = true
+			Frame9.Size = UDim2.new(1, 0, 0.0680000037, 0)
+			Frame9.ZIndex = 6
+			UICorner7.CornerRadius = UDim.new(0, 2)
+			UICorner7.Parent = Frame9
+			UIStroke2.Thickness = 0.5
+			UIStroke2.Color = Color3.fromRGB(39, 39, 39)
+			UIStroke2.Parent = Frame9
+			TextLabel5.Name = "LabelText"
+			TextLabel5.Parent = Frame9
+			TextLabel5.AnchorPoint = Vector2.new(0.5, 0.5)
+			TextLabel5.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+			TextLabel5.BackgroundTransparency = 1
+			TextLabel5.BorderColor3 = Color3.fromRGB(0, 0, 0)
+			TextLabel5.BorderSizePixel = 0
+			TextLabel5.Position = UDim2.new(0.612374663, 0, 0.499999851, 0)
+			TextLabel5.Size = UDim2.new(0.871346772, 0, 0.50000006, 0)
+			TextLabel5.ZIndex = 6
+			TextLabel5.Font = Enum.Font.GothamBold
+			TextLabel5.Text = "Search"
+			TextLabel5.TextColor3 = Color3.fromRGB(255, 255, 255)
+			TextLabel5.TextScaled = true
+			TextLabel5.TextSize = 14
+			TextLabel5.TextTransparency = 0.75
+			TextLabel5.TextWrapped = true
+			TextLabel5.TextXAlignment = Enum.TextXAlignment.Left
+			ImageLabel5.Name = "SearchIcon"
+			ImageLabel5.Parent = Frame9
+			ImageLabel5.AnchorPoint = Vector2.new(0.5, 0.5)
+			ImageLabel5.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+			ImageLabel5.BackgroundTransparency = 1
+			ImageLabel5.BorderColor3 = Color3.fromRGB(0, 0, 0)
+			ImageLabel5.BorderSizePixel = 0
+			ImageLabel5.Position = UDim2.new(0.075000003, 0, 0.5, 0)
+			ImageLabel5.Size = UDim2.new(0.699999988, 0, 0.699999988, 0)
+			ImageLabel5.SizeConstraint = Enum.SizeConstraint.RelativeYY
+			ImageLabel5.ZIndex = 6
+			ImageLabel5.Image = "rbxassetid://7734052925"
+			ImageLabel5.ImageTransparency = 0.75
+			UICorner8.CornerRadius = UDim.new(0, 6)
+			UICorner8.Parent = ImageLabel5
+			TextBox.Name = "searchbox"
+			TextBox.Parent = Frame9
+			TextBox.AnchorPoint = Vector2.new(0.5, 0.5)
+			TextBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+			TextBox.BackgroundTransparency = 1
+			TextBox.BorderColor3 = Color3.fromRGB(0, 0, 0)
+			TextBox.BorderSizePixel = 0
+			TextBox.Position = UDim2.new(1.46321285, 0, 0.499999851, 0)
+			TextBox.Size = UDim2.new(2.66615963, 0, 0.50000006, 0)
+			TextBox.ZIndex = 7
+			TextBox.ClearTextOnFocus = false
+			TextBox.Font = Enum.Font.GothamBold
+			TextBox.Text = ""
+			TextBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+			TextBox.TextScaled = true
+			TextBox.TextSize = 14
+			TextBox.TextWrapped = true
+			TextBox.TextXAlignment = Enum.TextXAlignment.Left
+			Frame10.Parent = Frame8
+			Frame10.Active = true
+			Frame10.AnchorPoint = Vector2.new(0, 0.5)
+			Frame10.BackgroundColor3 = Color3.fromRGB(39, 39, 39)
+			Frame10.BorderColor3 = Color3.fromRGB(0, 0, 0)
+			Frame10.BorderSizePixel = 0
+			Frame10.Position = UDim2.new(1.01999998, 0, 0.5, 0)
+			Frame10.Rotation = 0
+			Frame10.Size = UDim2.new(0.00499999989, 0, 1, 0)
+			Frame10.ZIndex = 3
+			Frame11.Parent = Frame10
+			Frame11.Active = true
+			Frame11.AnchorPoint = Vector2.new(0, 0.5)
+			Frame11.BackgroundColor3 = Color3.fromRGB(39, 39, 39)
+			Frame11.BorderColor3 = Color3.fromRGB(0, 0, 0)
+			Frame11.BorderSizePixel = 0
+			Frame11.Position = UDim2.new(1.00999999, 0, 0.5, 0)
+			Frame11.Size = UDim2.new(1, 0, 1, 0)
+			Frame11.ZIndex = 3
+			ScrollingFrame2.Name = "TabFrames"
+			ScrollingFrame2.Parent = Frame8
+			ScrollingFrame2.Active = true
+			ScrollingFrame2.AnchorPoint = Vector2.new(0.5, 0.5)
+			ScrollingFrame2.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+			ScrollingFrame2.BackgroundTransparency = 1
+			ScrollingFrame2.BorderColor3 = Color3.fromRGB(0, 0, 0)
+			ScrollingFrame2.BorderSizePixel = 0
+			ScrollingFrame2.ClipsDescendants = false
+			ScrollingFrame2.Position = UDim2.new(0.500000119, 0, 0.549316823, 0)
+			ScrollingFrame2.Size = UDim2.new(0.949999988, 0, 0.901000023, 0)
+			ScrollingFrame2.ZIndex = 6
+			ScrollingFrame2.ScrollBarThickness = 0
+			v383(ScrollingFrame2)
+			UIListLayout2.Parent = ScrollingFrame2
+			UIListLayout2.HorizontalAlignment = Enum.HorizontalAlignment.Center
+			UIListLayout2.SortOrder = Enum.SortOrder.LayoutOrder
+			UIListLayout2.Padding = UDim.new(0, 4)
+			Frame12.Name = "Main"
+			Frame12.Parent = Frame7
+			Frame12.AnchorPoint = Vector2.new(0.5, 0.5)
+			Frame12.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+			Frame12.BackgroundTransparency = 1
+			Frame12.BorderColor3 = Color3.fromRGB(0, 0, 0)
+			Frame12.BorderSizePixel = 0
+			Frame12.ClipsDescendants = true
+			Frame12.Position = UDim2.new(0.685165405, 0, 0.5, 0)
+			Frame12.Size = UDim2.new(0.609669089, 0, 0.980000019, 0)
+			Frame12.ZIndex = 4
+			TextBox.Focused:Connect(function()
+				TweenService:Create(TextLabel5, TweenInfo.new(0.1), {
+					TextTransparency = 1
+				}):Play()
+				TweenService:Create(ImageLabel5, TweenInfo.new(0.1), {
+					ImageTransparency = 1
+				}):Play()
+			end)
+			TextBox.FocusLost:Connect(function()
+				if #TextBox.Text <= 0 then
+					TweenService:Create(TextLabel5, TweenInfo.new(0.1), {
+						TextTransparency = 0.75
+					}):Play()
+					TweenService:Create(ImageLabel5, TweenInfo.new(0.1), {
+						ImageTransparency = 0.75
+					}):Play()
+
+					for _, child in ipairs_(ScrollingFrame2:GetChildren()) do
+						if child:IsA("Frame") then
+							child.Visible = true
+						end
+					end
+				else
+					for _, child in ipairs_(ScrollingFrame2:GetChildren()) do
+						if child:IsA("Frame") then
+							if child.Name:lower():find(TextBox.Text:lower()) then
+								child.Visible = true
+							else
+								child.Visible = false
+							end
+						end
+					end
+				end
+			end)
+
+			local v469 = TextBox
+
+			TextBox.GetPropertyChangedSignal(v469, "Text"):Connect(function()
+				if #TextBox.Text <= 0 then
+					TweenService:Create(TextLabel5, TweenInfo.new(0.1), {
+						TextTransparency = 0.75
+					}):Play()
+					TweenService:Create(ImageLabel5, TweenInfo.new(0.1), {
+						ImageTransparency = 0.75
+					}):Play()
+
+					for _, child in ipairs_(ScrollingFrame2:GetChildren()) do
+						if child:IsA("Frame") then
+							child.Visible = true
+						end
+					end
+				else
+					TweenService:Create(TextLabel5, TweenInfo.new(0.1), {
+						TextTransparency = 1
+					}):Play()
+					TweenService:Create(ImageLabel5, TweenInfo.new(0.1), {
+						ImageTransparency = 1
+					}):Play()
+
+					for _, child in ipairs_(ScrollingFrame2:GetChildren()) do
+						if child:IsA("Frame") then
+							if child.Name:lower():find(TextBox.Text:lower()) then
+								child.Visible = true
+							else
+								child.Visible = false
+							end
+						end
+					end
+				end
+			end)
+		elseif v442:find("change") then
+			Frame7 = Instance.new("Frame")
+
+			local Frame8 = Instance.new("Frame")
+			local ScrollingFrame2 = Instance.new("ScrollingFrame")
+			local UIListLayout2 = Instance.new("UIListLayout")
+			local Frame9 = Instance.new("Frame")
+			local UICorner7 = Instance.new("UICorner")
+
+			v383(ScrollingFrame2)
+			Frame7.Name = "ChangeLog"
+			Frame7.Parent = Frame
+			Frame7.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+			Frame7.BackgroundTransparency = 1
+			Frame7.BorderColor3 = Color3.fromRGB(0, 0, 0)
+			Frame7.BorderSizePixel = 0
+			Frame7.Position = UDim2.new(0, 0, 0.163185388, 0)
+			Frame7.Size = UDim2.new(1, 0, 0.836814642, 0)
+			Frame7.Visible = true
+			Frame7.ZIndex = 4
+			Frame8.Name = "Main"
+			Frame8.Parent = Frame7
+			Frame8.AnchorPoint = Vector2.new(0.5, 0.5)
+			Frame8.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+			Frame8.BackgroundTransparency = 1
+			Frame8.BorderColor3 = Color3.fromRGB(0, 0, 0)
+			Frame8.BorderSizePixel = 0
+			Frame8.ClipsDescendants = true
+			Frame8.Position = UDim2.new(0.5, 0, 0.5, 0)
+			Frame8.Size = UDim2.new(0.949999988, 0, 0.949999988, 0)
+			Frame8.ZIndex = 4
+			ScrollingFrame2.Name = "MainScrolling"
+			ScrollingFrame2.Parent = Frame8
+			ScrollingFrame2.Active = true
+			ScrollingFrame2.AnchorPoint = Vector2.new(0.5, 0.5)
+			ScrollingFrame2.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+			ScrollingFrame2.BackgroundTransparency = 1
+			ScrollingFrame2.BorderColor3 = Color3.fromRGB(0, 0, 0)
+			ScrollingFrame2.BorderSizePixel = 0
+			ScrollingFrame2.ClipsDescendants = false
+			ScrollingFrame2.Position = UDim2.new(0.5, 0, 0.5, 0)
+			ScrollingFrame2.Size = UDim2.new(0.99000001, 0, 1, 0)
+			ScrollingFrame2.ZIndex = 2
+			ScrollingFrame2.ScrollBarThickness = 0
+			UIListLayout2.Parent = ScrollingFrame2
+			UIListLayout2.HorizontalAlignment = Enum.HorizontalAlignment.Center
+			UIListLayout2.SortOrder = Enum.SortOrder.LayoutOrder
+			UIListLayout2.Padding = UDim.new(0, 5)
+			Frame9.Parent = Frame7
+			Frame9.AnchorPoint = Vector2.new(0.5, 1)
+			Frame9.BackgroundColor3 = Color3.fromRGB(37, 37, 37)
+			Frame9.BorderColor3 = Color3.fromRGB(0, 0, 0)
+			Frame9.BorderSizePixel = 0
+			Frame9.Position = UDim2.new(0.5, 0, 0, 0)
+			Frame9.Size = UDim2.new(0.949999988, 0, 0.00499999989, 0)
+			UICorner7.CornerRadius = UDim.new(0.5, 0)
+			UICorner7.Parent = Frame9
+		end
+
+		local tabSelect = #t30.Tabs + 1
+
+		local function v480(p65)
+			if p65 then
+				TweenService:Create(Frame7, TweenInfo.new(0.3), {
+					Position = UDim2.fromScale(0, 0.163)
+				}):Play()
+				TweenService:Create(TextLabel3, TweenInfo.new(0.1 + tabSelect / 10), {
+					TextColor3 = Color3.fromRGB(255, 255, 255),
+					TextTransparency = 0.8
+				}):Play()
+			else
+				if tabSelect >= t30.TabSelect then
+					TweenService:Create(Frame7, TweenInfo.new(0.3), {
+						Position = UDim2.fromScale(1, 0.163)
+					}):Play()
+				else
+					TweenService:Create(Frame7, TweenInfo.new(0.3), {
+						Position = UDim2.fromScale(-1, 0.163)
+					}):Play()
+				end
+
+				TweenService:Create(TextLabel3, TweenInfo.new(0.1), {
+					TextColor3 = Color3.fromRGB(255, 255, 255),
+					TextTransparency = 0.25
+				}):Play()
+			end
+		end
+
+		if t30.Tabs[1] then
+			v480(false)
+		else
+			v480(true)
+		end
+
+		table.insert(t30.Tabs, { Frame6, v480 })
+		tabSelect = #t30.Tabs
+		TextButton.MouseButton1Click:Connect(function()
+			t30.TabSelect = tabSelect
+
+			for k, tab in ipairs_(t30.Tabs) do
+				if tab[1] ~= Frame6 then
+					tab[2](false)
+				else
+					t30.TabSelect = k
+					tab[2](true)
+				end
+			end
+		end)
+
+		function t31.AddTab(_, p66, p67, p68)
+			local t32 = {}
+			local ScrollingFrame2 = nil
+
+			if v442:find("tab") then
+				ScrollingFrame2 = Instance.new("ScrollingFrame")
+
+				local UIListLayout2 = Instance.new("UIListLayout")
+
+				v383(ScrollingFrame2)
+				ScrollingFrame2.Name = tostring(p66 or "Main")
+				ScrollingFrame2.Name = "MainScrolling"
+				ScrollingFrame2.Parent = Frame7:WaitForChild("Main")
+				ScrollingFrame2.Active = true
+				ScrollingFrame2.AnchorPoint = Vector2.new(0.5, 0.5)
+				ScrollingFrame2.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+				ScrollingFrame2.BackgroundTransparency = 1
+				ScrollingFrame2.BorderColor3 = Color3.fromRGB(0, 0, 0)
+				ScrollingFrame2.BorderSizePixel = 0
+				ScrollingFrame2.ClipsDescendants = false
+				ScrollingFrame2.Position = UDim2.new(0.1, 0, 0.1, 0)
+				ScrollingFrame2.Size = UDim2.new(0.99500001, 0, 1, 0)
+				ScrollingFrame2.ZIndex = 2
+				ScrollingFrame2.ScrollBarThickness = 0
+				UIListLayout2.Parent = ScrollingFrame2
+				UIListLayout2.HorizontalAlignment = Enum.HorizontalAlignment.Center
+				UIListLayout2.SortOrder = Enum.SortOrder.LayoutOrder
+				UIListLayout2.Padding = UDim.new(0, 1.5)
+
+				local Frame8 = Instance.new("Frame")
+				local UIAspectRatioConstraint2 = Instance.new("UIAspectRatioConstraint")
+				local UICorner7 = Instance.new("UICorner")
+				local UIStroke2 = Instance.new("UIStroke")
+				local UIGradient3 = Instance.new("UIGradient")
+				local ImageLabel5 = Instance.new("ImageLabel")
+				local TextLabel5 = Instance.new("TextLabel")
+				local TextLabel6 = Instance.new("TextLabel")
+				local TextButton2 = Instance.new("TextButton")
+
+				Frame8.Name = tostring(p66 or "Main")
+				Frame8.Parent = Frame7:WaitForChild("Search"):WaitForChild("TabFrames")
+				Frame8.BackgroundColor3 = Color3.fromRGB(22, 22, 22)
+				Frame8.BorderColor3 = Color3.fromRGB(0, 0, 0)
+				Frame8.BorderSizePixel = 0
+				Frame8.Size = UDim2.new(1, 0, 1, 0)
+				Frame8.ZIndex = 5
+				UIAspectRatioConstraint2.Parent = Frame8
+				UIAspectRatioConstraint2.AspectRatio = 4.25
+				UIAspectRatioConstraint2.AspectType = Enum.AspectType.ScaleWithParentSize
+				UICorner7.CornerRadius = UDim.new(0, 3)
+				UICorner7.Parent = Frame8
+				UIStroke2.Transparency = 0.25
+				UIStroke2.Color = Color3.fromRGB(128, 0, 128)
+				UIStroke2.Parent = Frame8
+				UIGradient3.Transparency = NumberSequence.new({
+					NumberSequenceKeypoint.new(0, 0.5),
+					NumberSequenceKeypoint.new(0.2, 0),
+					NumberSequenceKeypoint.new(0.8, 0),
+					NumberSequenceKeypoint.new(1, 0.5)
+				})
+				UIGradient3.Parent = UIStroke2
+				ImageLabel5.Name = "TabIcon"
+				ImageLabel5.Parent = Frame8
+				ImageLabel5.AnchorPoint = Vector2.new(0.5, 0.5)
+				ImageLabel5.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+				ImageLabel5.BackgroundTransparency = 1
+				ImageLabel5.BorderColor3 = Color3.fromRGB(0, 0, 0)
+				ImageLabel5.BorderSizePixel = 0
+				ImageLabel5.Position = UDim2.new(0.135000005, 0, 0.5, 0)
+				ImageLabel5.Size = UDim2.new(0.699999988, 0, 0.699999988, 0)
+				ImageLabel5.SizeConstraint = Enum.SizeConstraint.RelativeYY
+				ImageLabel5.ZIndex = 6
+				ImageLabel5.Image = "rbxassetid://" .. p67
+				TextLabel5.Name = "Text"
+				TextLabel5.Parent = Frame8
+				TextLabel5.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+				TextLabel5.BackgroundTransparency = 1
+				TextLabel5.BorderColor3 = Color3.fromRGB(0, 0, 0)
+				TextLabel5.BorderSizePixel = 0
+				TextLabel5.Position = UDim2.new(0.246999651, 0, 0.200000003, 0)
+				TextLabel5.Size = UDim2.new(0.753000021, 0, 0.400000006, 0)
+				TextLabel5.ZIndex = 7
+				TextLabel5.Font = Enum.Font.GothamBold
+				TextLabel5.Text = p66 or "Main"
+				TextLabel5.TextColor3 = Color3.fromRGB(255, 255, 255)
+				TextLabel5.TextScaled = true
+				TextLabel5.TextSize = 14
+				TextLabel5.TextWrapped = true
+				TextLabel5.TextXAlignment = Enum.TextXAlignment.Left
+				TextLabel6.Name = "Description"
+				TextLabel6.Parent = Frame8
+				TextLabel6.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+				TextLabel6.BackgroundTransparency = 1
+				TextLabel6.BorderColor3 = Color3.fromRGB(0, 0, 0)
+				TextLabel6.BorderSizePixel = 0
+				TextLabel6.Position = UDim2.new(0.246999651, 0, 0.600000024, 0)
+				TextLabel6.Size = UDim2.new(0.753000081, 0, 0.25, 0)
+				TextLabel6.ZIndex = 7
+				TextLabel6.Font = Enum.Font.GothamBold
+				TextLabel6.Text = p68 or "loadstring()()"
+				TextLabel6.TextColor3 = Color3.fromRGB(255, 255, 255)
+				TextLabel6.TextScaled = true
+				TextLabel6.TextSize = 14
+				TextLabel6.TextTransparency = 0.5
+				TextLabel6.TextWrapped = true
+				TextLabel6.TextXAlignment = Enum.TextXAlignment.Left
+				TextButton2.Name = "Button"
+				TextButton2.Parent = Frame8
+				TextButton2.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+				TextButton2.BackgroundTransparency = 1
+				TextButton2.BorderColor3 = Color3.fromRGB(0, 0, 0)
+				TextButton2.BorderSizePixel = 0
+				TextButton2.Size = UDim2.new(1, 0, 1, 0)
+				TextButton2.ZIndex = 25
+				TextButton2.Font = Enum.Font.SourceSans
+				TextButton2.Text = ""
+				TextButton2.TextColor3 = Color3.fromRGB(0, 0, 0)
+				TextButton2.TextSize = 14
+				TextButton2.TextTransparency = 1
+
+				local function v495(p69)
+					UDim2.fromScale(0.9, 0.95)
+
+					if p69 then
+						TextLabel5.TextColor3 = Color3.fromRGB(128, 0, 128)
+						TweenService:Create(ImageLabel5, TweenInfo.new(0.15), {
+							ImageTransparency = 0
+						}):Play()
+						TweenService:Create(TextLabel6, TweenInfo.new(0.15), {
+							TextTransparency = 0.5
+						}):Play()
+						TweenService:Create(TextLabel5, TweenInfo.new(0.15), {
+							TextTransparency = 0
+						}):Play()
+						TweenService:Create(UIStroke2, TweenInfo.new(0.15), {
+							Transparency = 0.25
+						}):Play()
+						TweenService:Create(ScrollingFrame2, TweenInfo.new(0.4), {
+							Position = UDim2.new(0.5, 0, 0.5, 0)
+						}):Play()
+					else
+						TextLabel5.TextColor3 = Color3.fromRGB(255, 255, 255)
+						TweenService:Create(ImageLabel5, TweenInfo.new(0.15), {
+							ImageTransparency = 0.55
+						}):Play()
+						TweenService:Create(TextLabel6, TweenInfo.new(0.15), {
+							TextTransparency = 0.85
+						}):Play()
+						TweenService:Create(TextLabel5, TweenInfo.new(0.15), {
+							TextTransparency = 0.55
+						}):Play()
+						TweenService:Create(UIStroke2, TweenInfo.new(0.15), {
+							Transparency = 0.65
+						}):Play()
+						TweenService:Create(ScrollingFrame2, TweenInfo.new(0.4), {
+							Position = UDim2.fromScale(1.55, 0.5)
+						}):Play()
+					end
+				end
+
+				if t31[1] then
+					v495(false)
+				else
+					v495(true)
+				end
+
+				table.insert(t31, { v495, ImageLabel5 })
+				TextButton2.MouseButton1Click:Connect(function()
+					for _, v in ipairs_(t31) do
+						if v[2] ~= ImageLabel5 then
+							v[1](false)
+						else
+							v[1](true)
+						end
+					end
+				end)
+			elseif v442:find("change") then
+				ScrollingFrame2 = Frame7:FindFirstChild("Main"):FindFirstChild("MainScrolling")
+			end
+
+			function t32.AddLabel(_, p70, p71)
+				local TextLabel5 = Instance.new("TextLabel")
+				local UIAspectRatioConstraint2 = Instance.new("UIAspectRatioConstraint")
+
+				TextLabel5.Name = "SectionTitle"
+				TextLabel5.Parent = ScrollingFrame2
+				TextLabel5.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+				TextLabel5.BackgroundTransparency = 1
+				TextLabel5.BorderSizePixel = 0
+				TextLabel5.Size = UDim2.new(0.980000019, 0, 0.5, 0)
+				TextLabel5.ZIndex = 4
+				TextLabel5.Font = Enum.Font.GothamBold
+				TextLabel5.TextColor3 = Color3.fromRGB(255, 255, 255)
+				TextLabel5.TextScaled = true
+				TextLabel5.TextSize = 14
+				TextLabel5.TextWrapped = true
+				TextLabel5.TextXAlignment = Enum.TextXAlignment.Left
+				TextLabel5.Text = p70 .. ": " .. (p71 == "positive" and "������" or "������")
+				UIAspectRatioConstraint2.Parent = TextLabel5
+				UIAspectRatioConstraint2.AspectRatio = 23
+				UIAspectRatioConstraint2.AspectType = Enum.AspectType.ScaleWithParentSize
+
+				return {
+					SetStatus = function(_, p72)
+						TextLabel5.Text = p70 .. ": " .. (p72 == "positive" and "������" or "������")
+					end,
+					Delete = function(_)
+						TextLabel5:Destroy()
+					end
+				}
+			end
+			function t32.AddSection(_, p73, p74, p75, _)
+				local TextLabel5 = Instance.new("TextLabel")
+				local UIAspectRatioConstraint2 = Instance.new("UIAspectRatioConstraint")
+				local t33 = {}
+
+				TextLabel5.Name = "SectionTitle"
+				TextLabel5.Parent = ScrollingFrame2
+				TextLabel5.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+				TextLabel5.BackgroundTransparency = 1
+				TextLabel5.Size = UDim2.new(0.98, 0, 0.5, 0)
+				TextLabel5.ZIndex = 4
+				TextLabel5.Font = Enum.Font.GothamBold
+				TextLabel5.Text = p73 or "SECTION"
+				TextLabel5.TextColor3 = Color3.fromRGB(255, 255, 255)
+				TextLabel5.TextScaled = true
+				TextLabel5.TextWrapped = true
+				TextLabel5.TextXAlignment = Enum.TextXAlignment.Left
+				UIAspectRatioConstraint2.Parent = TextLabel5
+				UIAspectRatioConstraint2.AspectRatio = 23
+				UIAspectRatioConstraint2.AspectType = Enum.AspectType.ScaleWithParentSize
+
+				local Frame8 = Instance.new("Frame")
+				local UICorner7 = Instance.new("UICorner")
+				local UIStroke2 = Instance.new("UIStroke")
+				local UIListLayout2 = Instance.new("UIListLayout")
+				local Frame9 = Instance.new("Frame")
+				local UIAspectRatioConstraint3 = Instance.new("UIAspectRatioConstraint")
+				local ImageLabel5 = Instance.new("ImageLabel")
+				local ImageLabel6 = Instance.new("ImageLabel")
+				local TextLabel6 = Instance.new("TextLabel")
+				local TextLabel7 = Instance.new("TextLabel")
+				local Frame10 = Instance.new("Frame")
+				local UICorner8 = Instance.new("UICorner")
+
+				local function v515()
+					local Y = UIListLayout2.AbsoluteContentSize.Y
+
+					Frame8.Size = UDim2.new(1, 0, 0, Y + 10)
+					UIStroke2.Thickness = 1
+				end
+
+				local v517 = UIListLayout2
+
+				UIListLayout2.GetPropertyChangedSignal(v517, "AbsoluteContentSize"):Connect(v515)
+				Frame8.ChildAdded:Connect(v515)
+				Frame8.ChildRemoved:Connect(v515)
+				Frame8.Name = "SectionFrame"
+				Frame8.Parent = ScrollingFrame2
+				Frame8.BackgroundColor3 = Color3.fromRGB(23, 23, 23)
+				Frame8.BackgroundTransparency = 0.6
+				Frame8.Size = UDim2.new(1, -10, 0, 65)
+				Frame8.ZIndex = 4
+				Frame8.ClipsDescendants = true
+				v515()
+				UICorner7.Parent = Frame8
+				UIStroke2.Color = Color3.fromRGB(128, 0, 128)
+				UIStroke2.Transparency = 0.9
+				UIStroke2.Parent = Frame8
+				UIStroke2.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+				UIListLayout2.Parent = Frame8
+				UIListLayout2.HorizontalAlignment = Enum.HorizontalAlignment.Center
+				UIListLayout2.SortOrder = Enum.SortOrder.LayoutOrder
+				UIListLayout2.Padding = UDim.new(0, 5)
+				Frame9.Name = "Header"
+				Frame9.Parent = Frame8
+				Frame9.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+				Frame9.BackgroundTransparency = 1
+				Frame9.Size = UDim2.new(0.95, 0, 0.5, 0)
+				Frame9.ZIndex = 5
+				UIAspectRatioConstraint3.Parent = Frame9
+				UIAspectRatioConstraint3.AspectRatio = 4
+				UIAspectRatioConstraint3.AspectType = Enum.AspectType.ScaleWithParentSize
+				ImageLabel5.Name = "SectionIcon"
+				ImageLabel5.Parent = Frame9
+				ImageLabel5.AnchorPoint = Vector2.new(0, 0.5)
+				ImageLabel5.BackgroundTransparency = 1
+				ImageLabel5.Position = UDim2.new(0.05, 0, 0.4, 0)
+				ImageLabel5.Size = UDim2.new(0.5, 0, 0.5, 0)
+				ImageLabel5.SizeConstraint = Enum.SizeConstraint.RelativeYY
+				ImageLabel5.ZIndex = 6
+				ImageLabel5.Image = "rbxassetid://119522694447910"
+				ImageLabel6.Name = "SectionIcon"
+				ImageLabel6.Parent = Frame9
+				ImageLabel6.AnchorPoint = Vector2.new(0.5, 0.7)
+				ImageLabel6.BackgroundTransparency = 1
+				ImageLabel6.Position = UDim2.new(0.95, 0, 0.6, 0)
+				ImageLabel6.Size = UDim2.new(0.5, 0, 0.5, 0)
+				ImageLabel6.SizeConstraint = Enum.SizeConstraint.RelativeYY
+				ImageLabel6.ZIndex = 6
+				ImageLabel6.Image = "rbxassetid://"
+				TextLabel6.Name = "SectionHeadTest"
+				TextLabel6.Parent = Frame9
+				TextLabel6.BackgroundTransparency = 1
+				TextLabel6.Position = UDim2.new(0.22, 0, 0.095, 0)
+				TextLabel6.Size = UDim2.new(0.7, 0, 0.195, 0)
+				TextLabel6.ZIndex = 5
+				TextLabel6.Font = Enum.Font.GothamBold
+				TextLabel6.Text = p74 or "Data Settings"
+				TextLabel6.TextColor3 = Color3.fromRGB(255, 255, 255)
+				TextLabel6.TextScaled = true
+				TextLabel6.TextWrapped = true
+				TextLabel6.TextXAlignment = Enum.TextXAlignment.Left
+				TextLabel7.Name = "SectionDescription"
+				TextLabel7.Parent = Frame9
+				TextLabel7.BackgroundTransparency = 1
+				TextLabel7.Position = UDim2.new(0.22, 0, 0.255, 0)
+				TextLabel7.Size = UDim2.new(0.7, 0, 0.495, 0)
+				TextLabel7.ZIndex = 5
+				TextLabel7.Font = Enum.Font.GothamBold
+				TextLabel7.Text = p75 or "Save The Setting"
+				TextLabel7.TextColor3 = Color3.fromRGB(255, 255, 255)
+				TextLabel7.TextSize = 11
+				TextLabel7.TextTransparency = 0.5
+				TextLabel7.TextWrapped = true
+				TextLabel7.TextXAlignment = Enum.TextXAlignment.Left
+				Frame10.Parent = Frame9
+				Frame10.AnchorPoint = Vector2.new(0.5, 0.5)
+				Frame10.BackgroundColor3 = Color3.fromRGB(128, 0, 128)
+				Frame10.BackgroundTransparency = 0.6
+				Frame10.Position = UDim2.new(0.5, 0, 0.9, 0)
+				Frame10.Size = UDim2.new(0.95, 0, 0.02, 0)
+				Frame10.ZIndex = 5
+				UICorner8.CornerRadius = UDim.new(0.5, 0)
+				UICorner8.Parent = Frame10
+
+				function t33.Update(_)
+					v515()
+				end
+				function t33.AddLabel(_, p76)
+					local TextLabel8 = Instance.new("TextLabel")
+					local UIAspectRatioConstraint4 = Instance.new("UIAspectRatioConstraint")
+					local t34 = {}
+
+					TextLabel8.Name = "SectionTitle"
+					TextLabel8.Parent = Frame8
+					TextLabel8.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					TextLabel8.BackgroundTransparency = 1
+					TextLabel8.BorderSizePixel = 0
+					TextLabel8.Size = UDim2.new(0.92, 0, 0.5, 0)
+					TextLabel8.ZIndex = 4
+					TextLabel8.Font = Enum.Font.GothamBold
+					TextLabel8.Text = p76 or "SECTION"
+					TextLabel8.TextColor3 = Color3.fromRGB(255, 255, 255)
+					TextLabel8.TextTransparency = 0.5
+					TextLabel8.TextScaled = false
+					TextLabel8.TextSize = 12
+					TextLabel8.TextWrapped = true
+					TextLabel8.TextXAlignment = Enum.TextXAlignment.Left
+					UIAspectRatioConstraint4.Parent = TextLabel8
+					UIAspectRatioConstraint4.AspectRatio = 23
+					UIAspectRatioConstraint4.AspectType = Enum.AspectType.ScaleWithParentSize
+
+					function t34.Set(_, p77)
+						TextLabel8.Text = tostring(p77)
+					end
+					function t34.Delete(_)
+						TextLabel8:Destroy()
+						v515()
+					end
+
+					t33:Update()
+
+					return t34
+				end
+				function t33.AddSeperator(_, p78)
+					local Frame11 = Instance.new("Frame")
+					local Frame12 = Instance.new("Frame")
+					local TextLabel8 = Instance.new("TextLabel")
+					local Frame13 = Instance.new("Frame")
+					local TextLabel9 = Instance.new("TextLabel")
+					local TextLabel10 = Instance.new("TextLabel")
+					local UIStroke3 = Instance.new("UIStroke")
+					local UICorner9 = Instance.new("UICorner")
+
+					Frame11.Name = "Seperator"
+					Frame11.Parent = Frame8
+					Frame11.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+					Frame11.BorderSizePixel = 0
+					Frame11.BackgroundTransparency = 1
+					Frame11.ZIndex = 4
+					Frame11.Size = UDim2.new(0.9, 0, 0, 30)
+					UICorner9.CornerRadius = UDim.new(0.4, 0)
+					UICorner9.Parent = Frame11
+					UIStroke3.Color = Color3.fromRGB(128, 0, 128)
+					UIStroke3.Transparency = 0.5
+					UIStroke3.Parent = Frame11
+					UIStroke3.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+					Frame12.Name = "Sep1"
+					Frame12.Parent = Frame11
+					Frame12.BackgroundColor3 = Color3.fromRGB(128, 0, 128)
+					Frame12.BackgroundTransparency = 0
+					Frame12.ZIndex = 10
+					Frame12.BorderSizePixel = 0
+					Frame12.ZIndex = 6
+					Frame12.Position = UDim2.new(0, 10, 0, 10)
+					Frame12.Size = UDim2.new(0, 90, 0, 2)
+					Frame12.Visible = false
+					TextLabel8.Name = "Sep2"
+					TextLabel8.Parent = Frame11
+					TextLabel8.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					TextLabel8.BackgroundTransparency = 1
+					TextLabel8.AnchorPoint = Vector2.new(0.5, 0.5)
+					TextLabel8.Position = UDim2.new(0.5, 0, 0.5, 0)
+					TextLabel8.Size = UDim2.new(0.95, 0, 0, 30)
+					TextLabel8.Font = Enum.Font.SourceSansBold
+					TextLabel8.Text = p78
+					TextLabel8.RichText = true
+					TextLabel8.ZIndex = 6
+					TextLabel8.TextColor3 = Color3.fromRGB(255, 255, 255)
+					TextLabel8.TextTransparency = 0.5
+					TextLabel8.TextSize = 18
+					TextLabel9.Name = "Sep2"
+					TextLabel9.Parent = Frame11
+					TextLabel9.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					TextLabel9.BackgroundTransparency = 1
+					TextLabel9.Position = UDim2.new(0, 0, 0, 0)
+					TextLabel9.Size = UDim2.new(0.3385, 0, 0, 30)
+					TextLabel9.Font = Enum.Font.SourceSansBold
+					TextLabel9.Text = "<<"
+					TextLabel9.RichText = true
+					TextLabel9.ZIndex = 6
+					TextLabel9.TextColor3 = Color3.fromRGB(128, 0, 128)
+					TextLabel9.TextSize = 20
+					TextLabel10.Name = "Sep2"
+					TextLabel10.Parent = Frame11
+					TextLabel10.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					TextLabel10.BackgroundTransparency = 1
+					TextLabel10.Position = UDim2.new(0, 0, 0, 0)
+					TextLabel10.AnchorPoint = Vector2.new(1, 0.5)
+					TextLabel10.Position = UDim2.new(0.8, 0, 0.5, 0)
+					TextLabel10.Font = Enum.Font.SourceSansBold
+					TextLabel10.Text = ">>"
+					TextLabel10.RichText = true
+					TextLabel10.ZIndex = 6
+					TextLabel10.TextColor3 = Color3.fromRGB(128, 0, 128)
+					TextLabel10.TextSize = 20
+					Frame13.Name = "Sep3"
+					Frame13.Parent = Frame11
+					Frame13.BackgroundColor3 = Color3.fromRGB(128, 0, 128)
+					Frame13.BackgroundTransparency = 0.1
+					Frame13.BorderSizePixel = 0
+					Frame13.ZIndex = 6
+					Frame13.Visible = false
+					Frame13.Position = UDim2.new(0, 280, 0, 10)
+					Frame13.Size = UDim2.new(0, 90, 0, 2)
+				end
+				function t33.addLabel(_, p79)
+					local TextLabel8 = Instance.new("TextLabel")
+					local UIPadding = Instance.new("UIPadding")
+					local t35 = {}
+
+					TextLabel8.Name = "Label"
+					TextLabel8.Parent = Frame8
+					TextLabel8.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					TextLabel8.BackgroundTransparency = 1
+					TextLabel8.Size = UDim2.new(0, 270, 0, 20)
+					TextLabel8.Font = Enum.Font.GothamBold
+					TextLabel8.TextColor3 = Color3.fromRGB(225, 225, 225)
+					TextLabel8.TextTransparency = 0.5
+					TextLabel8.TextSize = 10
+					TextLabel8.Text = p79
+					TextLabel8.ZIndex = 5
+					TextLabel8.TextXAlignment = Enum.TextXAlignment.Left
+					UIPadding.PaddingLeft = UDim.new(0, 10)
+					UIPadding.Parent = TextLabel8
+					UIPadding.Name = "PaddingLabel"
+
+					function t35.Set(_, p80)
+						TextLabel8.Text = p80
+					end
+
+					return t35
+				end
+				function t33.Textbox(_, p81, p82, p83)
+					local Frame11 = Instance.new("Frame")
+
+					Frame11.Name = "Input"
+					Frame11.Parent = Frame8
+					Frame11.BorderSizePixel = 0
+					Frame11.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+					Frame11.Size = UDim2.new(0.94, 0, 0, 30)
+					Frame11.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					Frame11.ZIndex = 6
+
+					local UIStroke3 = Instance.new("UIStroke")
+
+					UIStroke3.Color = Color3.fromRGB(255, 255, 255)
+					UIStroke3.Thickness = 1
+					UIStroke3.Transparency = 0.95
+					UIStroke3.Name = "UiToggle_UiStroke1"
+					UIStroke3.Parent = Frame11
+
+					local UICorner9 = Instance.new("UICorner")
+
+					UICorner9.Parent = Frame11
+					UICorner9.CornerRadius = UDim.new(0, 2)
+
+					local TextLabel8 = Instance.new("TextLabel")
+
+					TextLabel8.Name = "Title"
+					TextLabel8.Parent = Frame11
+					TextLabel8.BorderSizePixel = 0
+					TextLabel8.TextXAlignment = Enum.TextXAlignment.Left
+					TextLabel8.TextTransparency = 0.2
+					TextLabel8.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					TextLabel8.TextSize = 12
+					TextLabel8.Font = Enum.Font.GothamBold
+					TextLabel8.TextColor3 = Color3.fromRGB(255, 255, 255)
+					TextLabel8.BackgroundTransparency = 1
+					TextLabel8.Size = UDim2.new(2, 0, 1, 0)
+					TextLabel8.Position = UDim2.new(0.02, 0, 0, 0)
+					TextLabel8.Text = p81
+					TextLabel8.ZIndex = 6
+
+					local TextBox = Instance.new("TextBox")
+
+					TextBox.Name = "TextBox"
+					TextBox.Parent = Frame11
+					TextBox.CursorPosition = -1
+					TextBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+					TextBox.PlaceholderColor3 = Color3.fromRGB(255, 255, 255)
+					TextBox.BorderSizePixel = 0
+					TextBox.TextTransparency = 0.2
+					TextBox.TextSize = 10
+					TextBox.BackgroundColor3 = Color3.fromRGB(31, 31, 31)
+					TextBox.Font = Enum.Font.GothamBold
+					TextBox.ClipsDescendants = true
+					TextBox.AnchorPoint = Vector2.new(1, 0)
+					TextBox.PlaceholderText = p82 .. "....."
+					TextBox.Size = UDim2.new(0, 150, 0, 25)
+					TextBox.Position = UDim2.new(1, -8, 0, 2)
+					TextBox.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					TextBox.Text = ""
+					TextBox.ZIndex = 6
+
+					local UICorner10 = Instance.new("UICorner")
+
+					UICorner10.Parent = TextBox
+					UICorner10.CornerRadius = UDim.new(0, 8)
+					TextBox.FocusLost:Connect(function(enterPressed)
+						if not enterPressed then
+							return
+						end
+
+						p83(TextBox.Text)
+					end)
+				end
+				function t33.Toggle1(_, p84, p85, p86)
+					local Frame11 = Instance.new("Frame")
+					local UIAspectRatioConstraint4 = Instance.new("UIAspectRatioConstraint")
+					local Frame12 = Instance.new("Frame")
+					local UICorner9 = Instance.new("UICorner")
+					local TextLabel8 = Instance.new("TextLabel")
+					local Frame13 = Instance.new("Frame")
+					local UICorner10 = Instance.new("UICorner")
+					local ImageLabel7 = Instance.new("ImageLabel")
+					local Frame14 = Instance.new("Frame")
+					local UIGradient3 = Instance.new("UIGradient")
+					local UICorner11 = Instance.new("UICorner")
+
+					Frame11.Name = "Toggle"
+					Frame11.Parent = Frame8
+					Frame11.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					Frame11.BackgroundTransparency = 1
+					Frame11.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					Frame11.BorderSizePixel = 0
+					Frame11.Size = UDim2.new(0.980000019, 0, 0.5, 0)
+					Frame11.ZIndex = 5
+					UIAspectRatioConstraint4.Parent = Frame11
+					UIAspectRatioConstraint4.AspectRatio = 11.5
+					UIAspectRatioConstraint4.AspectType = Enum.AspectType.ScaleWithParentSize
+					Frame12.Name = "MainFrame"
+					Frame12.Parent = Frame11
+					Frame12.AnchorPoint = Vector2.new(0.5, 0)
+					Frame12.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					Frame12.BackgroundTransparency = 1
+					Frame12.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					Frame12.BorderSizePixel = 0
+					Frame12.Position = UDim2.new(0.5, 0, 0, 0)
+					Frame12.Size = UDim2.new(0.949999988, 0, 1, 0)
+					Frame12.ZIndex = 6
+					UICorner9.CornerRadius = UDim.new(0, 3)
+					UICorner9.Parent = Frame12
+					TextLabel8.Name = "Text"
+					TextLabel8.Parent = Frame12
+					TextLabel8.AnchorPoint = Vector2.new(0.5, 0.5)
+					TextLabel8.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					TextLabel8.BackgroundTransparency = 1
+					TextLabel8.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					TextLabel8.BorderSizePixel = 0
+					TextLabel8.Position = UDim2.new(0.531999981, 0, 0.5, 0)
+					TextLabel8.Size = UDim2.new(1.12300003, 0, 0.524999976, 0)
+					TextLabel8.ZIndex = 6
+					TextLabel8.Font = Enum.Font.GothamBold
+					TextLabel8.Text = p84 or "Auto Fuck"
+					TextLabel8.TextColor3 = Color3.fromRGB(255, 255, 255)
+					TextLabel8.TextScaled = true
+					TextLabel8.TextSize = 14
+					TextLabel8.TextWrapped = true
+					TextLabel8.TextXAlignment = Enum.TextXAlignment.Left
+					Frame13.Name = "System"
+					Frame13.Parent = Frame12
+					Frame13.AnchorPoint = Vector2.new(0.5, 0.5)
+					Frame13.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+					Frame13.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					Frame13.BorderSizePixel = 0
+					Frame13.BackgroundTransparency = 1
+					Frame13.Position = UDim2.new(10.0419999994, 0, 0.5, 0)
+					Frame13.Size = UDim2.new(0.824999988, 0, 0.824999988, 0)
+					Frame13.SizeConstraint = Enum.SizeConstraint.RelativeYY
+					Frame13.ZIndex = 6
+					UICorner10.CornerRadius = UDim.new(0, 3)
+					UICorner10.Parent = Frame13
+					ImageLabel7.Name = "TurnOn"
+					ImageLabel7.Parent = Frame13
+					ImageLabel7.AnchorPoint = Vector2.new(0.5, 0.5)
+					ImageLabel7.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					ImageLabel7.BackgroundTransparency = 1
+					ImageLabel7.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					ImageLabel7.BorderSizePixel = 0
+					ImageLabel7.Position = UDim2.new(0.5, 0, 0.5, 0)
+					ImageLabel7.Size = UDim2.new(0.800000012, 0, 0.800000012, 0)
+					ImageLabel7.ZIndex = 7
+					ImageLabel7.Image = "rbxassetid://3944680095"
+					ImageLabel7.ImageColor3 = Color3.fromRGB(0, 0, 0)
+					ImageLabel7.ImageTransparency = 1
+					Frame14.Name = "Box"
+					Frame14.Parent = Frame13
+					Frame14.AnchorPoint = Vector2.new(0.5, 0.5)
+					Frame14.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					Frame14.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					Frame14.BorderSizePixel = 0
+					Frame14.Position = UDim2.new(0.5, 0, 0.5, 0)
+					Frame14.ZIndex = 6
+					UIGradient3.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, t29.Config.MainColor), ColorSequenceKeypoint.new(1, t29.Config.DropColor) })
+					UIGradient3.Rotation = 45
+					UIGradient3.Parent = Frame14
+					UICorner11.CornerRadius = UDim.new(0, 4)
+					UICorner11.Parent = Frame14
+
+					local function v549(p87)
+						if p87 then
+							TweenService:Create(ImageLabel7, TweenInfo.new(0.4), {
+								ImageTransparency = 0
+							}):Play()
+							TweenService:Create(Frame14, TweenInfo.new(0.3), {
+								Size = UDim2.fromScale(1, 1)
+							}):Play()
+							TweenService:Create(ImageLabel7, TweenInfo.new(0.55), {
+								ImageColor3 = t29.Config.MainColor
+							}):Play()
+						else
+							TweenService:Create(ImageLabel7, TweenInfo.new(0.4), {
+								ImageTransparency = 1
+							}):Play()
+							TweenService:Create(Frame14, TweenInfo.new(0.3), {
+								Size = UDim2.fromScale(0, 0)
+							}):Play()
+							TweenService:Create(ImageLabel7, TweenInfo.new(0.555), {
+								ImageColor3 = Color3.fromRGB(0, 0, 0)
+							}):Play()
+						end
+					end
+
+					v549(p85)
+					createTextButton(Frame12).MouseButton1Click:Connect(function()
+						p85 = not p85
+						v549(p85)
+
+						if not p86 then
+							return
+						end
+
+						p86(p85)
+					end)
+					t33:Update()
+
+					return {
+						Text = function(_, ...)
+							TextLabel8.Text = tostring(...)
+						end,
+						Value = function(_, p88)
+							p85 = p88
+							v549(p88)
+
+							if not p86 then
+								return
+							end
+
+							p86(p85)
+						end,
+						Delete = function(_)
+							Frame11:Destroy()
+							v515()
+						end
+					}
+				end
+				function t33.AddToggle1(_, p89, p90, p91)
+					local Frame11 = Instance.new("Frame")
+					local UICorner9 = Instance.new("UICorner")
+					local TextButton2 = Instance.new("TextButton")
+					local TextLabel8 = Instance.new("TextLabel")
+					local Frame12 = Instance.new("Frame")
+					local UICorner10 = Instance.new("UICorner")
+					local ImageLabel7 = Instance.new("ImageLabel")
+					local UICorner11 = Instance.new("UICorner")
+					local UIGradient3 = Instance.new("UIGradient")
+					local UIAspectRatioConstraint4 = Instance.new("UIAspectRatioConstraint")
+
+					Frame11.Name = "Toggle"
+					Frame11.Parent = Frame8
+					Frame11.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+					Frame11.BackgroundTransparency = 1
+					Frame11.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					Frame11.BorderSizePixel = 0
+					Frame11.Size = UDim2.new(0.980000019, 0, 0.5, 0)
+					Frame11.ZIndex = 5
+					UIAspectRatioConstraint4.Parent = Frame11
+					UIAspectRatioConstraint4.AspectRatio = 11.5
+					UIAspectRatioConstraint4.AspectType = Enum.AspectType.ScaleWithParentSize
+					UICorner9.CornerRadius = UDim.new(0, 3)
+					UICorner9.Name = "UICorner_Toggle"
+					UICorner9.Parent = Frame11
+					TextButton2.Name = "Toggle_Click"
+					TextButton2.Parent = Frame11
+					TextButton2.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					TextButton2.BackgroundTransparency = 1
+					TextButton2.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					TextButton2.BorderSizePixel = 0
+					TextButton2.Size = UDim2.new(1, 0, 1, 0)
+					TextButton2.Font = Enum.Font.SourceSans
+					TextButton2.Text = ""
+					TextButton2.TextColor3 = Color3.fromRGB(0, 0, 0)
+					TextButton2.TextSize = 1
+					TextButton2.ZIndex = 6
+					TextLabel8.Name = "Toggle_Text"
+					TextLabel8.Parent = Frame11
+					TextLabel8.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					TextLabel8.BackgroundTransparency = 1
+					TextLabel8.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					TextLabel8.BorderSizePixel = 0
+					TextLabel8.Position = UDim2.new(0.14399981, 0, 0.32, 0)
+					TextLabel8.Size = UDim2.new(1.13500003, 0, 0.424999976, 0)
+					TextLabel8.Font = Enum.Font.GothamBold
+					TextLabel8.Text = p89
+					TextLabel8.TextColor3 = Color3.fromRGB(255, 255, 255)
+					TextLabel8.TextSize = 14
+					TextLabel8.TextXAlignment = Enum.TextXAlignment.Left
+					TextLabel8.ZIndex = 6
+					TextLabel8.TextScaled = true
+					Frame12.Name = "Toggle_Icon"
+					Frame12.Parent = Frame11
+					Frame12.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+					Frame12.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					Frame12.BorderSizePixel = 0
+					Frame12.Position = UDim2.new(0.035, 0, 0.181818187, 0)
+					Frame12.Size = UDim2.new(0, 25, 0, 23)
+					Frame12.ZIndex = 6
+					UICorner10.CornerRadius = UDim.new(0, 3)
+					UICorner10.Name = "UICorner_Toggle2"
+					UICorner10.Parent = Frame12
+					ImageLabel7.Parent = Frame12
+					ImageLabel7.AnchorPoint = Vector2.new(0.5, 0.5)
+					ImageLabel7.BackgroundColor3 = Color3.fromRGB(128, 0, 128)
+					ImageLabel7.BackgroundTransparency = 1
+					ImageLabel7.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					ImageLabel7.BorderSizePixel = 0
+					ImageLabel7.Position = UDim2.new(0.519999981, 0, 0.550000012, 0)
+					ImageLabel7.Size = UDim2.new(0, 30, 0, 30)
+					ImageLabel7.Image = "http://www.roblox.com/asset/?id=6031068421"
+					ImageLabel7.ImageColor3 = Color3.fromRGB(128, 0, 128)
+					ImageLabel7.Visible = false
+					ImageLabel7.ZIndex = 6
+					UICorner11.CornerRadius = UDim.new(0, 3)
+					UICorner11.Name = "UICorner_Toggle2"
+					UICorner11.Parent = ImageLabel7
+					UIGradient3.Parent = ImageLabel7
+
+					if p90 == true then
+						p90 = true
+						ImageLabel7.Visible = true
+						pcall(p91, p90)
+					end
+
+					TextButton2.MouseButton1Click:Connect(function()
+						if p90 then
+							p90 = false
+							ImageLabel7.Visible = false
+						else
+							p90 = true
+							ImageLabel7.Visible = true
+						end
+
+						pcall(p91, p90)
+					end)
+				end
+				function t33.AddToggle(_, p92, p93, p94)
+					local Frame11 = Instance.new("Frame")
+					local UIAspectRatioConstraint4 = Instance.new("UIAspectRatioConstraint")
+					local Frame12 = Instance.new("Frame")
+					local UICorner9 = Instance.new("UICorner")
+					local TextLabel8 = Instance.new("TextLabel")
+					local Frame13 = Instance.new("Frame")
+					local UICorner10 = Instance.new("UICorner")
+					local ImageLabel7 = Instance.new("ImageLabel")
+					local Frame14 = Instance.new("Frame")
+					local UIGradient3 = Instance.new("UIGradient")
+					local UICorner11 = Instance.new("UICorner")
+
+					Frame11.Name = "Toggle"
+					Frame11.Parent = Frame8
+					Frame11.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					Frame11.BackgroundTransparency = 1
+					Frame11.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					Frame11.BorderSizePixel = 0
+					Frame11.Size = UDim2.new(0.980000019, 0, 0.5, 0)
+					Frame11.ZIndex = 4
+					UIAspectRatioConstraint4.Parent = Frame11
+					UIAspectRatioConstraint4.AspectRatio = 11.5
+					UIAspectRatioConstraint4.AspectType = Enum.AspectType.ScaleWithParentSize
+					Frame12.Name = "MainFrame"
+					Frame12.Parent = Frame11
+					Frame12.AnchorPoint = Vector2.new(0.5, 0)
+					Frame12.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					Frame12.BackgroundTransparency = 1
+					Frame12.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					Frame12.BorderSizePixel = 0
+					Frame12.Position = UDim2.new(0.5, 0, 0, 0)
+					Frame12.Size = UDim2.new(0.949999988, 0, 1, 0)
+					Frame12.ZIndex = 5
+					UICorner9.CornerRadius = UDim.new(0, 3)
+					UICorner9.Parent = Frame12
+					TextLabel8.Name = "Text"
+					TextLabel8.Parent = Frame12
+					TextLabel8.AnchorPoint = Vector2.new(0.5, 0.5)
+					TextLabel8.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					TextLabel8.BackgroundTransparency = 1
+					TextLabel8.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					TextLabel8.BorderSizePixel = 0
+					TextLabel8.Position = UDim2.new(0.681999981, 0, 0.5, 0)
+					TextLabel8.Size = UDim2.new(1.12300003, 0, 0.524999976, 0)
+					TextLabel8.ZIndex = 5
+					TextLabel8.Font = Enum.Font.GothamBold
+					TextLabel8.Text = p92 or "Auto Fuck"
+					TextLabel8.TextColor3 = Color3.fromRGB(255, 255, 255)
+					TextLabel8.TextScaled = true
+					TextLabel8.TextSize = 14
+					TextLabel8.TextWrapped = true
+					TextLabel8.TextXAlignment = Enum.TextXAlignment.Left
+					Frame13.Name = "System"
+					Frame13.Parent = Frame12
+					Frame13.AnchorPoint = Vector2.new(0.5, 0.5)
+					Frame13.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+					Frame13.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					Frame13.BorderSizePixel = 0
+					Frame13.Position = UDim2.new(0.0419999994, 0, 0.5, 0)
+					Frame13.Size = UDim2.new(0.824999988, 0, 0.824999988, 0)
+					Frame13.SizeConstraint = Enum.SizeConstraint.RelativeYY
+					Frame13.ZIndex = 5
+					UICorner10.CornerRadius = UDim.new(0, 3)
+					UICorner10.Parent = Frame13
+					ImageLabel7.Name = "TurnOn"
+					ImageLabel7.Parent = Frame13
+					ImageLabel7.AnchorPoint = Vector2.new(0.5, 0.5)
+					ImageLabel7.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					ImageLabel7.BackgroundTransparency = 1
+					ImageLabel7.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					ImageLabel7.BorderSizePixel = 0
+					ImageLabel7.Position = UDim2.new(0.5, 0, 0.5, 0)
+					ImageLabel7.Size = UDim2.new(0.800000012, 0, 0.800000012, 0)
+					ImageLabel7.ZIndex = 6
+					ImageLabel7.Image = "rbxassetid://3944680095"
+					ImageLabel7.ImageColor3 = Color3.fromRGB(0, 0, 0)
+					ImageLabel7.ImageTransparency = 1
+					Frame14.Name = "Box"
+					Frame14.Parent = Frame13
+					Frame14.AnchorPoint = Vector2.new(0.5, 0.5)
+					Frame14.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					Frame14.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					Frame14.BorderSizePixel = 0
+					Frame14.Position = UDim2.new(0.5, 0, 0.5, 0)
+					Frame14.ZIndex = 5
+					UIGradient3.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, t29.Config.MainColor), ColorSequenceKeypoint.new(1, t29.Config.DropColor) })
+					UIGradient3.Rotation = 45
+					UIGradient3.Parent = Frame14
+					UICorner11.CornerRadius = UDim.new(0, 4)
+					UICorner11.Parent = Frame14
+
+					local function v571(p95)
+						if p95 then
+							TweenService:Create(ImageLabel7, TweenInfo.new(0.4), {
+								ImageTransparency = 0
+							}):Play()
+							TweenService:Create(Frame14, TweenInfo.new(0.3), {
+								Size = UDim2.fromScale(1, 1)
+							}):Play()
+							TweenService:Create(ImageLabel7, TweenInfo.new(0.55), {
+								ImageColor3 = t29.Config.MainColor
+							}):Play()
+						else
+							TweenService:Create(ImageLabel7, TweenInfo.new(0.4), {
+								ImageTransparency = 1
+							}):Play()
+							TweenService:Create(Frame14, TweenInfo.new(0.3), {
+								Size = UDim2.fromScale(0, 0)
+							}):Play()
+							TweenService:Create(ImageLabel7, TweenInfo.new(0.555), {
+								ImageColor3 = Color3.fromRGB(0, 0, 0)
+							}):Play()
+						end
+					end
+
+					v571(p93)
+					createTextButton(Frame12).MouseButton1Click:Connect(function()
+						p93 = not p93
+						v571(p93)
+
+						if not p94 then
+							return
+						end
+
+						p94(p93)
+					end)
+
+					if p93 == true then
+						p93 = true
+						v571(p93)
+						pcall(p94, p93)
+					end
+
+					t33:Update()
+
+					return {
+						Text = function(_, ...)
+							TextLabel8.Text = tostring(...)
+						end,
+						Value = function(_, p96)
+							p93 = p96
+							v571(p96)
+
+							if not p94 then
+								return
+							end
+
+							p94(p93)
+						end,
+						Delete = function(_)
+							Frame11:Destroy()
+							v515()
+						end
+					}
+				end
+				function t33.MultiDropdown(_, p97, p98, p99, p100)
+					local v572 = p99 or {}
+					local u573 = false
+					local Frame11 = Instance.new("Frame")
+					local UICorner9 = Instance.new("UICorner")
+					local TextLabel8 = Instance.new("TextLabel")
+					local TextLabel9 = Instance.new("TextLabel")
+					local ScrollingFrame3 = Instance.new("ScrollingFrame")
+					local UIListLayout3 = Instance.new("UIListLayout")
+					local UIPadding = Instance.new("UIPadding")
+					local TextButton2 = Instance.new("TextButton")
+					local ImageLabel7 = Instance.new("ImageLabel")
+
+					Frame11.Name = "Dropdown"
+					Frame11.Parent = Frame8
+					Frame11.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+					Frame11.ClipsDescendants = true
+					Frame11.Size = UDim2.new(0.94, 0, 0, 30)
+					Frame11.ZIndex = 6
+					UICorner9.CornerRadius = UDim.new(0, 3)
+					UICorner9.Parent = Frame11
+					TextLabel9.Name = "DropTitle1"
+					TextLabel9.Parent = Frame11
+					TextLabel9.BackgroundTransparency = 1
+					TextLabel9.Size = UDim2.new(0.9, 0, 0, 20)
+					TextLabel9.Font = Enum.Font.GothamBold
+					TextLabel9.Text = "  " .. p97
+					TextLabel9.TextColor3 = Color3.fromRGB(225, 225, 225)
+					TextLabel9.TextSize = 12
+					TextLabel9.TextXAlignment = Enum.TextXAlignment.Left
+					TextLabel9.ZIndex = 6
+					TextLabel8.Name = "DropTitle"
+					TextLabel8.Parent = Frame11
+					TextLabel8.BackgroundTransparency = 1
+					TextLabel8.Size = UDim2.new(0.9, 0, 0, 38)
+					TextLabel8.Font = Enum.Font.GothamBold
+					TextLabel8.TextColor3 = Color3.fromRGB(190, 190, 190)
+					TextLabel8.TextSize = 9
+					TextLabel8.TextXAlignment = Enum.TextXAlignment.Left
+					TextLabel8.ZIndex = 6
+					TextLabel8.TextScaled = false
+					ScrollingFrame3.Name = "DropScroll"
+					ScrollingFrame3.Parent = TextLabel8
+					ScrollingFrame3.Active = true
+					ScrollingFrame3.BackgroundTransparency = 1
+					ScrollingFrame3.Position = UDim2.new(0, 0, 0, 31)
+					ScrollingFrame3.Size = UDim2.new(0.99, 0, 0, 150)
+					ScrollingFrame3.CanvasSize = UDim2.new(0, 0, 0, 0)
+					ScrollingFrame3.ScrollBarThickness = 20
+					ScrollingFrame3.ZIndex = 6
+					UIListLayout3.Parent = ScrollingFrame3
+					UIListLayout3.SortOrder = Enum.SortOrder.LayoutOrder
+					UIListLayout3.Padding = UDim.new(0, 5)
+					UIPadding.Parent = ScrollingFrame3
+					UIPadding.PaddingLeft = UDim.new(0, 5)
+					UIPadding.PaddingTop = UDim.new(0, 5)
+					ImageLabel7.Name = "DropImage"
+					ImageLabel7.Parent = Frame11
+					ImageLabel7.BackgroundTransparency = 1
+					ImageLabel7.Position = UDim2.new(0.9, 0, 0, 6)
+					ImageLabel7.Rotation = 180
+					ImageLabel7.Size = UDim2.new(0, 20, 0, 20)
+					ImageLabel7.Image = "rbxassetid://10734963191"
+					ImageLabel7.ZIndex = 6
+					TextButton2.Name = "DropButton"
+					TextButton2.Parent = Frame11
+					TextButton2.BackgroundTransparency = 1
+					TextButton2.Size = UDim2.new(0.95, 0, 0, 31)
+					TextButton2.Font = Enum.Font.GothamBold
+					TextButton2.Text = ""
+					TextButton2.ZIndex = 6
+
+					local function v583()
+						if #v572 <= 0 then
+							return (not p99 or #p99 <= 0) and "   Select Multiple: " or "   " .. "Select Multiple: " .. table.concat(p99, ", ")
+						else
+							return "   " .. "Select Multiple: " .. table.concat(v572, ", ")
+						end
+					end
+
+					local u584
+
+					if p99 then
+						v572 = p99
+						u584 = v572
+					else
+						v572 = {}
+						u584 = v572
+					end
+
+					TextLabel8.Text = v583()
+
+					for _, v in ipairs_(p98) do
+						local TextButton3 = Instance.new("TextButton")
+						local UICorner10 = Instance.new("UICorner")
+
+						TextButton3.Name = "Item"
+						TextButton3.Parent = ScrollingFrame3
+						TextButton3.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+						TextButton3.Size = UDim2.new(0.99, 0, 0, 20)
+						TextButton3.Font = Enum.Font.GothamBold
+						TextButton3.Text = tostring(v)
+						TextButton3.TextColor3 = Color3.fromRGB(225, 225, 225)
+						TextButton3.TextSize = 13
+						TextButton3.ZIndex = 6
+						UICorner10.CornerRadius = UDim.new(0, 4)
+						UICorner10.Parent = TextButton3
+
+						if table.find(u584, v) then
+							TextButton3.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+						end
+
+						TextButton3.MouseButton1Click:Connect(function()
+							if table.find(u584, v) then
+								table.remove(u584, table.find(u584, v))
+								TextButton3.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+							else
+								table.insert(u584, v)
+								TextButton3.BackgroundColor3 = Color3.fromRGB(0, 50, 0)
+							end
+
+							TextLabel8.Text = v583()
+							p100(u584)
+						end)
+					end
+
+					ScrollingFrame3.CanvasSize = UDim2.new(0, 0, 0, UIListLayout3.AbsoluteContentSize.Y + 5)
+					TextButton2.MouseButton1Click:Connect(function()
+						if u573 then
+							u573 = false
+							Frame11:TweenSize(UDim2.new(0.94, 0, 0, 30), "Out", "Quad", 0.3, true)
+							ImageLabel7.Rotation = 180
+						else
+							u573 = true
+							Frame11:TweenSize(UDim2.new(0.94, 0, 0, 181), "Out", "Quad", 0.3, true)
+							ImageLabel7.Rotation = 0
+						end
+					end)
+
+					return {
+						Add = function(_, p101)
+							local TextButton3 = Instance.new("TextButton")
+							local UICorner10 = Instance.new("UICorner")
+
+							TextButton3.Name = "Item"
+							TextButton3.Parent = ScrollingFrame3
+							TextButton3.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+							TextButton3.Size = UDim2.new(0.99, 0, 0, 20)
+							TextButton3.Font = Enum.Font.GothamBold
+							TextButton3.Text = tostring(p101)
+							TextButton3.TextColor3 = Color3.fromRGB(225, 225, 225)
+							TextButton3.TextSize = 13
+							TextButton3.ZIndex = 6
+							UICorner10.CornerRadius = UDim.new(0, 4)
+							UICorner10.Parent = TextButton3
+							TextButton3.MouseButton1Click:Connect(function()
+								if table.find(u584, p101) then
+									table.remove(u584, table.find(u584, p101))
+									TextButton3.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+								else
+									table.insert(u584, p101)
+									TextButton3.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+								end
+
+								TextLabel8.Text = v583()
+								p100(u584)
+							end)
+						end,
+						Clear = function()
+							u584 = {}
+							TextLabel8.Text = "   Select Multiple : "
+
+							for _, child in ipairs_(ScrollingFrame3:GetChildren()) do
+								if child:IsA("TextButton") then
+									child.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+								end
+							end
+
+							p100(u584)
+						end
+					}
+				end
+				function t33.AddDropdown(_, p102, p103, p104, p105)
+					local Frame11 = Instance.new("Frame")
+					local UICorner9 = Instance.new("UICorner")
+					local UICorner10 = Instance.new("UICorner")
+					local TextLabel8 = Instance.new("TextLabel")
+					local ScrollingFrame3 = Instance.new("ScrollingFrame")
+					local UIListLayout3 = Instance.new("UIListLayout")
+					local UIPadding = Instance.new("UIPadding")
+					local TextButton2 = Instance.new("TextButton")
+					local ImageLabel7 = Instance.new("ImageLabel")
+
+					Instance.new("UIStroke")
+					Instance.new("TextBox")
+					Frame11.Name = "Dropdown"
+					Frame11.Parent = Frame8
+					Frame11.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+					Frame11.BackgroundTransparency = 0
+					Frame11.ClipsDescendants = true
+					Frame11.Size = UDim2.new(0.94, 0, 0, 30)
+					Frame11.ZIndex = 6
+
+					local UIStroke3 = Instance.new("UIStroke")
+
+					UIStroke3.Color = Color3.fromRGB(255, 255, 255)
+					UIStroke3.Thickness = 1
+					UIStroke3.Transparency = 0.95
+					UIStroke3.Name = "UiToggle_UiStroke1"
+					UIStroke3.Parent = Frame11
+					UICorner9.CornerRadius = UDim.new(0, 3)
+					UICorner9.Parent = Frame11
+
+					local function getpro()
+						if p104 then
+							if table.find(p103, p104) then
+								p105(p104)
+
+								return "   " .. p102 .. " : " .. p104
+							else
+								return "   " .. p102 .. " : "
+							end
+						else
+							return "   " .. p102 .. " : "
+						end
+					end
+
+					TextLabel8.Name = "DropTitle"
+					TextLabel8.Parent = Frame11
+					TextLabel8.BackgroundColor3 = Color3.fromRGB(224, 224, 224)
+					TextLabel8.BackgroundTransparency = 1
+					TextLabel8.Size = UDim2.new(0.9, 0, 0, 31)
+					TextLabel8.Font = Enum.Font.GothamBold
+					TextLabel8.Text = getpro()
+					TextLabel8.TextColor3 = Color3.fromRGB(225, 225, 225)
+					TextLabel8.TextSize = 12
+					TextLabel8.TextXAlignment = Enum.TextXAlignment.Left
+					TextLabel8.ZIndex = 6
+					ScrollingFrame3.Name = "DropScroll"
+					ScrollingFrame3.Parent = TextLabel8
+					ScrollingFrame3.Active = true
+					ScrollingFrame3.BackgroundColor3 = Color3.fromRGB(224, 224, 224)
+					ScrollingFrame3.BackgroundTransparency = 1
+					ScrollingFrame3.BorderSizePixel = 0
+					ScrollingFrame3.Position = UDim2.new(0, 0, 0, 31)
+					ScrollingFrame3.Size = UDim2.new(0.99, 0, 0, 150)
+					ScrollingFrame3.CanvasSize = UDim2.new(0, 0, 0, 0)
+					ScrollingFrame3.ScrollBarThickness = 20
+					ScrollingFrame3.ZIndex = 6
+					UIListLayout3.Parent = ScrollingFrame3
+					UIListLayout3.SortOrder = Enum.SortOrder.LayoutOrder
+					UIListLayout3.Padding = UDim.new(0, 5)
+					UIPadding.Parent = ScrollingFrame3
+					UIPadding.PaddingLeft = UDim.new(0, 5)
+					UIPadding.PaddingTop = UDim.new(0, 5)
+					ImageLabel7.Name = "DropImage"
+					ImageLabel7.Parent = Frame11
+					ImageLabel7.BackgroundColor3 = Color3.fromRGB(224, 224, 224)
+					ImageLabel7.BackgroundTransparency = 1
+					ImageLabel7.Position = UDim2.new(0.9, 0, 0, 6)
+					ImageLabel7.Rotation = 180
+					ImageLabel7.Size = UDim2.new(0, 20, 0, 20)
+					ImageLabel7.Image = "rbxassetid://10734963191"
+					ImageLabel7.ZIndex = 6
+					TextButton2.Name = "DropButton"
+					TextButton2.Parent = Frame11
+					TextButton2.BackgroundColor3 = Color3.fromRGB(224, 224, 224)
+					TextButton2.BackgroundTransparency = 1
+					TextButton2.Size = UDim2.new(0.95, 0, 0, 31)
+					TextButton2.Font = Enum.Font.GothamBold
+					TextButton2.Text = ""
+					TextButton2.TextColor3 = Color3.fromRGB(0, 0, 0)
+					TextButton2.TextSize = 14
+					TextButton2.ZIndex = 6
+
+					local next_ = next
+					local key = nil
+					local u605 = false
+
+					while true do
+						local v606
+
+						key, v606 = next_(p103, key)
+
+						if key == nil then
+							break
+						end
+
+						local TextButton3 = Instance.new("TextButton")
+
+						TextButton3.Name = "Item"
+						TextButton3.Parent = ScrollingFrame3
+						TextButton3.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+						TextButton3.BackgroundTransparency = 0
+						TextButton3.Size = UDim2.new(0.99, 0, 0, 20)
+						TextButton3.BorderSizePixel = 0
+						TextButton3.Font = Enum.Font.GothamBold
+						TextButton3.Text = tostring(v606)
+						TextButton3.TextColor3 = Color3.fromRGB(225, 225, 225)
+						TextButton3.TextSize = 13
+						TextButton3.TextTransparency = 0
+						TextButton3.ZIndex = 6
+						UICorner10.CornerRadius = UDim.new(0, 4)
+						UICorner10.Parent = TextButton3
+						TextButton3.MouseEnter:Connect(function()
+							TweenService:Create(TextButton3, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+								TextTransparency = 0
+							}):Play()
+						end)
+						TextButton3.MouseLeave:Connect(function()
+							TweenService:Create(TextButton3, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+								TextTransparency = 0.5
+							}):Play()
+						end)
+						TextButton3.MouseButton1Click:Connect(function()
+							u605 = false
+							Frame11:TweenSize(UDim2.new(0.94, 0, 0, 30), "Out", "Quad", 0.3, true)
+							TweenService:Create(ImageLabel7, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+								Rotation = 180
+							}):Play()
+							p105(TextButton3.Text)
+							TextLabel8.Text = "   " .. p102 .. " : " .. TextButton3.Text
+						end)
+					end
+
+					ScrollingFrame3.CanvasSize = UDim2.new(0, 0, 0, UIListLayout3.AbsoluteContentSize.Y + 500)
+					TextButton2.MouseButton1Click:Connect(function()
+						if u605 ~= false then
+							u605 = false
+							Frame11:TweenSize(UDim2.new(0.94, 0, 0, 30), "Out", "Quad", 0.3, true)
+							TweenService:Create(ImageLabel7, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+								Rotation = 180
+							}):Play()
+						else
+							u605 = true
+							Frame11:TweenSize(UDim2.new(0.94, 0, 0, 131), "Out", "Quad", 0.3, true)
+							TweenService:Create(ImageLabel7, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+								Rotation = 0
+							}):Play()
+						end
+					end)
+
+					return {
+						Add = function(_, p106)
+							local TextButton3 = Instance.new("TextButton")
+
+							TextButton3.Name = "Item"
+							TextButton3.Parent = ScrollingFrame3
+							TextButton3.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+							TextButton3.BackgroundTransparency = 0
+							TextButton3.Size = UDim2.new(0.99, 0, 0, 18)
+							TextButton3.BorderSizePixel = 0
+							TextButton3.Font = Enum.Font.GothamBold
+							TextButton3.Text = tostring(p106)
+							TextButton3.TextColor3 = Color3.fromRGB(225, 225, 225)
+							TextButton3.TextSize = 13
+							TextButton3.TextTransparency = 0
+							TextButton3.ZIndex = 6
+
+							local UICorner11 = Instance.new("UICorner")
+
+							UICorner11.CornerRadius = UDim.new(0, 4)
+							UICorner11.Parent = TextButton3
+							TextButton3.MouseEnter:Connect(function()
+								TweenService:Create(TextButton3, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+									TextTransparency = 0
+								}):Play()
+							end)
+							TextButton3.MouseLeave:Connect(function()
+								TweenService:Create(TextButton3, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+									TextTransparency = 0.5
+								}):Play()
+							end)
+							TextButton3.MouseButton1Click:Connect(function()
+								u605 = false
+								Frame11:TweenSize(UDim2.new(0.94, 0, 0, 31), "Out", "Quad", 0.3, true)
+								TweenService:Create(ImageLabel7, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+									Rotation = 180
+								}):Play()
+								p105(TextButton3.Text)
+								TextLabel8.Text = "   " .. p102 .. " : " .. TextButton3.Text
+							end)
+						end,
+						Clear = function(_)
+							TextLabel8.Text = "   Refresh Successfully"
+							TextLabel8.TextColor3 = Color3.fromRGB(0, 225, 0)
+							wait(0.5)
+							TextLabel8.Text = tostring("   " .. p102) .. " : "
+							TextLabel8.TextColor3 = Color3.fromRGB(225, 225, 255)
+							u605 = false
+							Frame11:TweenSize(UDim2.new(0.94, 0, 0, 31), "Out", "Quad", 0.3, true)
+							TweenService:Create(ImageLabel7, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+								Rotation = 180
+							}):Play()
+
+							local next_2 = next
+							local children, key2 = ScrollingFrame3:GetChildren()
+
+							while true do
+								local v613
+
+								key2, v613 = next_2(children, key2)
+
+								if key2 == nil then
+									break
+								end
+
+								if v613:IsA("TextButton") then
+									v613:Destroy()
+								end
+							end
+						end
+					}
+				end
+				function t33.Slider(_, p107, p108, p109, p110, p111)
+					local Frame11 = Instance.new("Frame")
+					local TextLabel8 = Instance.new("TextLabel")
+					local Frame12 = Instance.new("Frame")
+					local TextBox = Instance.new("TextBox")
+					local UICorner9 = Instance.new("UICorner")
+					local Frame13 = Instance.new("Frame")
+					local UICorner10 = Instance.new("UICorner")
+					local Frame14 = Instance.new("Frame")
+					local UICorner11 = Instance.new("UICorner")
+					local Frame15 = Instance.new("Frame")
+					local UICorner12 = Instance.new("UICorner")
+					local t36 = {}
+
+					Frame11.Name = "SliderFrame"
+					Frame11.Parent = Frame8
+					Frame11.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+					Frame11.Position = UDim2.new(0.109489053, 0, 0.708609283, 0)
+					Frame11.Size = UDim2.new(0.94, 0, 0, 40)
+					Frame11.BackgroundTransparency = 0
+					Frame11.ZIndex = 16
+
+					local UIStroke3 = Instance.new("UIStroke")
+
+					UIStroke3.Color = Color3.fromRGB(255, 255, 255)
+					UIStroke3.Thickness = 1
+					UIStroke3.Transparency = 0.95
+					UIStroke3.Name = "UiToggle_UiStroke1"
+					UIStroke3.Parent = Frame11
+
+					local UICorner13 = Instance.new("UICorner")
+
+					UICorner13.CornerRadius = UDim.new(0, 4)
+					UICorner13.Parent = Frame11
+					TextLabel8.Name = "LabelNameSlider"
+					TextLabel8.Parent = Frame11
+					TextLabel8.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					TextLabel8.BackgroundTransparency = 1
+					TextLabel8.Position = UDim2.new(0.0229926974, 0, 0.0396823473, 0)
+					TextLabel8.Size = UDim2.new(0, 182, 0, 25)
+					TextLabel8.Font = Enum.Font.GothamBold
+					TextLabel8.Text = tostring(p107)
+					TextLabel8.TextColor3 = Color3.fromRGB(255, 255, 255)
+					TextLabel8.TextSize = 14
+					TextLabel8.TextXAlignment = Enum.TextXAlignment.Left
+					TextLabel8.ZIndex = 16
+					Frame12.Name = "ShowValueFrame"
+					Frame12.Parent = Frame11
+					Frame12.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+					Frame12.BackgroundTransparency = 1
+					Frame12.Position = UDim2.new(0.733576655, 0, 0.0656082779, 0)
+					Frame12.Size = UDim2.new(0, 58, 0, 21)
+					Frame12.ZIndex = 16
+					TextBox.Name = "CustomValue"
+					TextBox.Parent = Frame12
+					TextBox.AnchorPoint = Vector2.new(0.5, 0.5)
+					TextBox.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+					TextBox.Position = UDim2.new(0.7, 0, 0.5, 0)
+					TextBox.Size = UDim2.new(0, 55, 0, 21)
+					TextBox.Font = Enum.Font.GothamBold
+					TextBox.Text = "50"
+					TextBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+					TextBox.TextSize = 11
+					TextBox.ZIndex = 16
+					UICorner9.CornerRadius = UDim.new(0, 4)
+					UICorner9.Name = "ShowValueFrameUICorner"
+					UICorner9.Parent = TextBox
+					Frame13.Name = "ValueFrame"
+					Frame13.Parent = Frame11
+					Frame13.AnchorPoint = Vector2.new(0.5, 0.5)
+					Frame13.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+					Frame13.Position = UDim2.new(0.5, 0, 0.8, 0)
+					Frame13.Size = UDim2.new(0.85, 0, 0, 5)
+					Frame13.ZIndex = 16
+					UICorner10.CornerRadius = UDim.new(0, 30)
+					UICorner10.Name = "ValueFrameUICorner"
+					UICorner10.Parent = Frame13
+					Frame14.Name = "PartValue"
+					Frame14.Parent = Frame13
+					Frame14.AnchorPoint = Vector2.new(0.5, 0.5)
+					Frame14.BackgroundColor3 = Color3.fromRGB(128, 0, 128)
+					Frame14.BackgroundTransparency = 1
+					Frame14.Position = UDim2.new(0.5, 0, 0.8, 0)
+					Frame14.Size = UDim2.new(0.85, 0, 0, 5)
+					Frame14.ZIndex = 16
+					UICorner11.CornerRadius = UDim.new(0, 30)
+					UICorner11.Name = "PartValueUICorner"
+					UICorner11.Parent = Frame14
+					Frame15.Name = "MainValue"
+					Frame15.Parent = Frame13
+					Frame15.BackgroundColor3 = Color3.fromRGB(128, 0, 128)
+					Frame15.Size = UDim2.new((p110 or 0) / p109, 0, 0, 5)
+					Frame15.BorderSizePixel = 0
+					Frame15.ZIndex = 16
+					UICorner12.CornerRadius = UDim.new(0, 30)
+					UICorner12.Name = "MainValueUICorner"
+					UICorner12.Parent = Frame15
+
+					local Frame16 = Instance.new("Frame")
+
+					Frame16.Name = "ConneValue"
+					Frame16.Parent = Frame14
+					Frame16.AnchorPoint = Vector2.new(0.7, 0.7)
+					Frame16.BackgroundColor3 = Color3.fromRGB(128, 0, 128)
+					Frame16.Position = UDim2.new((p110 or 0) / p109, 0.5, 0.5, 0, 0)
+					Frame16.Size = UDim2.new(0, 10, 0, 10)
+					Frame16.BorderSizePixel = 0
+					Frame16.ZIndex = 16
+
+					local UICorner14 = Instance.new("UICorner")
+
+					UICorner14.CornerRadius = UDim.new(0, 10)
+					UICorner14.Parent = Frame16
+					local floor = true
+
+					if floor ~= true then
+						TextBox.Text = tostring(p110 and (math.floor(p110 / p109 * (p109 - p108) + p108) or 0) or 0)
+					else
+						TextBox.Text = tostring(p110 and (string.format(p110 / p109 * (p109 - p108) + p108) or 0) or 0)
+					end
+
+					local function v630(p112)
+						local uDim2 = UDim2.new(math.clamp((p112.Position.X - Frame13.AbsolutePosition.X) / Frame13.AbsoluteSize.X, 0, 1), 0, 0.5, 0)
+
+						Frame15:TweenSize(UDim2.new(math.clamp((p112.Position.X - Frame13.AbsolutePosition.X) / Frame13.AbsoluteSize.X, 0, 1), 0, 0, 5), "Out", "Sine", 0.2, true)
+						Frame16:TweenPosition(uDim2, "Out", "Sine", 0.2, true)
+
+						if floor ~= true then
+							local v632 = math.floor(uDim2.X.Scale * p109 / p109 * (p109 - p108) + p108)
+
+							TextBox.Text = tostring(v632)
+							p111(v632)
+						else
+							local v633 = string.format("%.0f", uDim2.X.Scale * p109 / p109 * (p109 - p108) + p108)
+
+							TextBox.Text = tostring(v633)
+							p111(v633)
+						end
+					end
+
+					local u634 = false
+
+					Frame16.InputBegan:Connect(function(input)
+						if input.UserInputType ~= Enum.UserInputType.MouseButton1 then
+							return
+						end
+
+						u634 = true
+					end)
+					Frame16.InputEnded:Connect(function(input)
+						if input.UserInputType ~= Enum.UserInputType.MouseButton1 then
+							return
+						end
+
+						u634 = false
+					end)
+					Frame11.InputBegan:Connect(function(input)
+						if input.UserInputType ~= Enum.UserInputType.MouseButton1 then
+							return
+						end
+
+						u634 = true
+					end)
+					Frame11.InputEnded:Connect(function(input)
+						if input.UserInputType ~= Enum.UserInputType.MouseButton1 then
+							return
+						end
+
+						u634 = false
+					end)
+					Frame13.InputBegan:Connect(function(input)
+						if input.UserInputType ~= Enum.UserInputType.MouseButton1 then
+							return
+						end
+
+						u634 = true
+					end)
+					Frame13.InputEnded:Connect(function(input)
+						if input.UserInputType ~= Enum.UserInputType.MouseButton1 then
+							return
+						end
+
+						u634 = false
+					end)
+					bind(game:GetService("UserInputService").InputChanged, function(input)
+						if not (u634 and input.UserInputType == Enum.UserInputType.MouseMovement) then
+							return
+						end
+
+						v630(input)
+					end)
+					TextBox.FocusLost:Connect(function()
+						if TextBox.Text == "" then
+							TextBox.Text = p110
+						end
+
+						local v635, tostring_, Text, v638, tostring_2, Text2
+
+						if p109 >= tonumber(TextBox.Text) then
+							Frame15:TweenSize(UDim2.new((TextBox.Text or 0) / p109, 0, 0, 5), "Out", "Sine", 0.2, true)
+							Frame16:TweenPosition(UDim2.new((TextBox.Text or 0) / p109, 0, 0.6, 0), "Out", "Sine", 0.2, true)
+
+							if floor ~= true then
+								v635 = TextBox
+								tostring_ = tostring
+								Text = TextBox.Text
+
+								if Text then
+									Text = math.floor(TextBox.Text / p109 * (p109 - p108) + p108)
+								end
+
+								v635.Text = tostring_(Text)
+							else
+								v638 = TextBox
+								tostring_2 = tostring
+								Text2 = TextBox.Text
+
+								if Text2 then
+									Text2 = string.format("%.0f", TextBox.Text / p109 * (p109 - p108) + p108)
+								end
+
+								v638.Text = tostring_2(Text2)
+							end
+
+							pcall(p111, TextBox.Text)
+
+							return
+						end
+
+						TextBox.Text = p109
+						Frame15:TweenSize(UDim2.new((TextBox.Text or 0) / p109, 0, 0, 5), "Out", "Sine", 0.2, true)
+						Frame16:TweenPosition(UDim2.new((TextBox.Text or 0) / p109, 0, 0.6, 0), "Out", "Sine", 0.2, true)
+
+						if floor ~= true then
+							v635 = TextBox
+							tostring_ = tostring
+							Text = TextBox.Text
+
+							if Text then
+								Text = math.floor(TextBox.Text / p109 * (p109 - p108) + p108)
+							end
+
+							v635.Text = tostring_(Text)
+						else
+							v638 = TextBox
+							tostring_2 = tostring
+							Text2 = TextBox.Text
+
+							if Text2 then
+								Text2 = string.format("%.0f", TextBox.Text / p109 * (p109 - p108) + p108)
+							end
+
+							v638.Text = tostring_2(Text2)
+						end
+
+						pcall(p111, TextBox.Text)
+					end)
+
+					function t36.Update(_, p113)
+						Frame15:TweenSize(UDim2.new((p113 or 0) / p109, 0, 0, 5), "Out", "Sine", 0.2, true)
+						Frame16:TweenPosition(UDim2.new((p113 or 0) / p109, 0.5, 0.5, 0, 0), "Out", "Sine", 0.2, true)
+						TextBox.Text = p113
+						pcall(function()
+							p111(p113)
+						end)
+					end
+
+					return t36
+				end
+
+				local TweenService2 = game:GetService("TweenService")
+
+				function t33.dROPDS(_, p114, p115, p116, p117)
+					local t37 = {}
+					local Frame11 = Instance.new("Frame")
+					local UICorner9 = Instance.new("UICorner")
+					local Frame12 = Instance.new("Frame")
+					local UICorner10 = Instance.new("UICorner")
+					local TextLabel8 = Instance.new("TextLabel")
+					local ImageButton3 = Instance.new("ImageButton")
+					local ScrollingFrame3 = Instance.new("ScrollingFrame")
+					local UIListLayout3 = Instance.new("UIListLayout")
+					local UIPadding = Instance.new("UIPadding")
+					local TextBox = Instance.new("TextBox")
+
+					Frame11.Name = "MainDropDown"
+					Frame11.Parent = Frame8
+					Frame11.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+					Frame11.BackgroundTransparency = 0.7
+					Frame11.BorderSizePixel = 0
+					Frame11.ClipsDescendants = true
+					Frame11.Size = UDim2.new(0.94, 0, 0, 30)
+					Frame11.ZIndex = 16
+
+					local UIStroke3 = Instance.new("UIStroke")
+
+					UIStroke3.Color = Color3.fromRGB(255, 255, 255)
+					UIStroke3.Thickness = 1
+					UIStroke3.Transparency = 0.95
+					UIStroke3.Name = "UiToggle_UiStroke1"
+					UIStroke3.Parent = Frame11
+					UICorner9.CornerRadius = UDim.new(0, 4)
+					UICorner9.Parent = Frame11
+					Frame12.Name = "MainDropDown_2"
+					Frame12.Parent = Frame11
+					Frame12.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+					Frame12.BackgroundTransparency = 0.7
+					Frame12.BorderSizePixel = 0
+					Frame12.ClipsDescendants = true
+					Frame12.Size = UDim2.new(1, 0, 0, 30)
+					Frame12.ZIndex = 16
+					UICorner10.CornerRadius = UDim.new(0, 4)
+					UICorner10.Parent = Frame12
+
+					local function getpro()
+						if p116 then
+							if table.find(p115, p116) then
+								p117(p116)
+
+								return p114 .. " : " .. p116
+							else
+								return p114 .. " : "
+							end
+						else
+							return p114 .. " : "
+						end
+					end
+
+					TextLabel8.Name = "Text"
+					TextLabel8.Parent = Frame12
+					TextLabel8.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					TextLabel8.BackgroundTransparency = 1
+					TextLabel8.Position = UDim2.new(0, 10, 0, 10)
+					TextLabel8.Size = UDim2.new(0, 62, 0, 12)
+					TextLabel8.ZIndex = 16
+					TextLabel8.Font = Enum.Font.GothamBold
+					TextLabel8.Text = getpro()
+					TextLabel8.TextColor3 = Color3.fromRGB(255, 255, 255)
+					TextLabel8.TextSize = 12
+					TextLabel8.TextXAlignment = Enum.TextXAlignment.Left
+					ImageButton3.Parent = Frame12
+					ImageButton3.AnchorPoint = Vector2.new(0, 0.5)
+					ImageButton3.BackgroundTransparency = 1
+					ImageButton3.Position = UDim2.new(1, -25, 0.5, 0)
+					ImageButton3.Size = UDim2.new(0, 12, 0, 12)
+					ImageButton3.ZIndex = 16
+					ImageButton3.Image = "http://www.roblox.com/asset/?id=10734963191"
+					TextBox.Parent = Frame11
+					TextBox.Size = UDim2.new(1, -20, 0, 30)
+					TextBox.PlaceholderText = "  Search..."
+					TextBox.TextColor3 = Color3.new(1, 1, 1)
+					TextBox.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+					TextBox.BorderSizePixel = 1
+					TextBox.Position = UDim2.new(0, 0.5, 0, 35)
+					TextBox.ZIndex = 20
+					TextBox.Visible = false
+					TextBox.Text = ""
+					TextBox.BorderSizePixel = 0
+					TextBox.ClearTextOnFocus = false
+					TextBox.Font = Enum.Font.GothamBold
+					TextBox.TextWrapped = true
+					TextBox.TextXAlignment = Enum.TextXAlignment.Left
+					TextBox.TextSize = 10
+
+					local UICorner11 = Instance.new("UICorner")
+
+					UICorner11.CornerRadius = UDim.new(0, 4)
+					UICorner11.Parent = TextBox
+
+					local UIStroke4 = Instance.new("UIStroke")
+
+					UIStroke4.Color = Color3.fromRGB(255, 255, 255)
+					UIStroke4.Thickness = 1
+					UIStroke4.Transparency = 0.95
+					UIStroke4.Name = "UiToggle_UiStroke1"
+					UIStroke4.Parent = TextBox
+					ScrollingFrame3.Name = "Scroll_Items"
+					ScrollingFrame3.Parent = Frame11
+					ScrollingFrame3.Active = true
+					ScrollingFrame3.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					ScrollingFrame3.BackgroundTransparency = 1
+					ScrollingFrame3.BorderSizePixel = 0
+					ScrollingFrame3.ZIndex = 20
+					ScrollingFrame3.Position = UDim2.new(0, 0, 0, 70)
+					ScrollingFrame3.Size = UDim2.new(1, 0, 1, 500)
+					ScrollingFrame3.ScrollBarThickness = 20
+					UIListLayout3.Parent = ScrollingFrame3
+					UIListLayout3.SortOrder = Enum.SortOrder.LayoutOrder
+					UIListLayout3.Padding = UDim.new(0, 5)
+					UIPadding.Parent = ScrollingFrame3
+					UIPadding.PaddingLeft = UDim.new(0, 10)
+					UIPadding.PaddingTop = UDim.new(0, 10)
+
+					local u656 = false
+
+					function t37.TogglePanel(_, p118)
+						TweenService2:Create(Frame11, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+							Size = p118 and UDim2.new(0.92, 0, 0, 300) or UDim2.new(0.92, 0, 0, 30)
+						}):Play()
+						TweenService2:Create(ImageButton3, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+							Rotation = p118 and 180 or 0
+						}):Play()
+						TextBox.Visible = p118
+					end
+
+					ImageButton3.MouseButton1Click:Connect(function()
+						u656 = not u656
+						t37:TogglePanel(u656)
+					end)
+
+					function t37.Add(_, p119)
+						local TextButton2 = Instance.new("TextButton")
+						local UICorner12 = Instance.new("UICorner")
+
+						TextButton2.Name = p119
+						TextButton2.Parent = ScrollingFrame3
+						TextButton2.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+						TextButton2.BorderSizePixel = 0
+						TextButton2.ClipsDescendants = true
+						TextButton2.Size = UDim2.new(1, -10, 0, 25)
+						TextButton2.ZIndex = 17
+						TextButton2.AutoButtonColor = false
+						TextButton2.Font = Enum.Font.GothamBold
+						TextButton2.Text = p119
+						TextButton2.TextColor3 = Color3.fromRGB(255, 255, 255)
+						TextButton2.TextSize = 12
+						UICorner12.CornerRadius = UDim.new(0, 4)
+						UICorner12.Parent = TextButton2
+
+						function t37.Clear(_)
+							for _, child in pairs_(ScrollingFrame3:GetChildren()) do
+								if child:IsA("TextButton") then
+									child:Destroy()
+									TextLabel8.TextColor3 = Color3.fromRGB(0, 255, 0)
+									TextLabel8.Text = p114 .. " : Refresh Succesfully"
+									wait(0.2)
+									TextLabel8.TextColor3 = Color3.fromRGB(255, 255, 255)
+									TextLabel8.Text = p114 .. " : ..."
+								end
+							end
+						end
+
+						TextButton2.MouseButton1Click:Connect(function()
+							u656 = false
+							t37:TogglePanel(false)
+							p117(p119)
+							TextLabel8.Text = p114 .. " : " .. p119
+						end)
+						ScrollingFrame3.CanvasSize = UDim2.new(0, 0, 0, UIListLayout3.AbsoluteContentSize.Y + 20)
+					end
+
+					local v661 = UIListLayout3
+
+					UIListLayout3.GetPropertyChangedSignal(v661, "AbsoluteContentSize"):Connect(function()
+						ScrollingFrame3.CanvasSize = UDim2.new(0, 0, 0, UIListLayout3.AbsoluteContentSize.Y + 20)
+					end)
+
+					local v662, v663, v664 = ipairs_(p115)
+					local v665 = ScrollingFrame3
+					local v666 = TextBox
+					local v667 = t37
+
+					while true do
+						local v668
+
+						v664, v668 = v662(v663, v664)
+
+						if v664 == nil then
+							break
+						end
+
+						v667:Add(v668)
+					end
+
+					v666:GetPropertyChangedSignal("Text"):Connect(function()
+						local v669 = string.lower(v666.Text)
+
+						for _, child in pairs_(v665:GetChildren()) do
+							if child:IsA("TextButton") then
+								child.Visible = string.find(string.lower(child.Name), v669) ~= nil
+							end
+						end
+					end)
+
+					return v667
+				end
+				function t33.Button(_, p120, p121)
+					local v672 = p121 or function() end
+					local Frame11 = Instance.new("Frame")
+					local UIAspectRatioConstraint4 = Instance.new("UIAspectRatioConstraint")
+					local Frame12 = Instance.new("Frame")
+					local UICorner9 = Instance.new("UICorner")
+					local UIGradient3 = Instance.new("UIGradient")
+					local TextLabel8 = Instance.new("TextLabel")
+
+					Frame11.Name = "Button"
+					Frame11.Parent = Frame8
+					Frame11.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					Frame11.BackgroundTransparency = 1
+					Frame11.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					Frame11.BorderSizePixel = 0
+					Frame11.Size = UDim2.new(0.980000019, 0, 0.5, 0)
+					Frame11.ZIndex = 5
+					UIAspectRatioConstraint4.Parent = Frame11
+					UIAspectRatioConstraint4.AspectRatio = 11.5
+					UIAspectRatioConstraint4.AspectType = Enum.AspectType.ScaleWithParentSize
+					Frame12.Name = "ButtonMainFrame"
+					Frame12.Parent = Frame11
+					Frame12.AnchorPoint = Vector2.new(0.5, 0)
+					Frame12.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					Frame12.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					Frame12.BorderSizePixel = 0
+					Frame12.Position = UDim2.new(0.5, 0, 0, 0)
+					Frame12.Size = UDim2.new(0.949999988, 0, 1, 0)
+					Frame12.ZIndex = 6
+					UICorner9.CornerRadius = UDim.new(0, 3)
+					UICorner9.Parent = Frame12
+					UIGradient3.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, t29.Config.MainColor), ColorSequenceKeypoint.new(1, t29.Config.DropColor) })
+					UIGradient3.Rotation = 90
+					UIGradient3.Parent = Frame12
+					TextLabel8.Name = "Text"
+					TextLabel8.Parent = Frame12
+					TextLabel8.AnchorPoint = Vector2.new(0.5, 0.5)
+					TextLabel8.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					TextLabel8.BackgroundTransparency = 1
+					TextLabel8.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					TextLabel8.BorderSizePixel = 0
+					TextLabel8.Position = UDim2.new(0.5, 0, 0.5, 0)
+					TextLabel8.Size = UDim2.new(1, 0, 0.600000024, 0)
+					TextLabel8.ZIndex = 6
+					TextLabel8.Font = Enum.Font.GothamBold
+					TextLabel8.Text = p120 or "Sea Event"
+					TextLabel8.TextColor3 = Color3.fromRGB(255, 255, 255)
+					TextLabel8.TextScaled = false
+					TextLabel8.TextSize = 14
+					TextLabel8.TextWrapped = true
+
+					local v679 = createTextButton(Frame12)
+
+					v679.MouseButton1Down:Connect(function()
+						TweenService2:Create(UIGradient3, TweenInfo.new(0.1), {
+							Offset = Vector2.new(0, 1)
+						}):Play()
+					end)
+					v679.MouseButton1Up:Connect(function()
+						TweenService2:Create(UIGradient3, TweenInfo.new(0.1), {
+							Offset = Vector2.new(0, 0)
+						}):Play()
+					end)
+					v679.MouseButton1Click:Connect(v672)
+
+					return {
+						Text = function(_, ...)
+							TextLabel8.Text = tostring(...)
+						end,
+						Fire = function(_, ...)
+							v672(...)
+						end,
+						Delete = function(_)
+							Frame11:Destroy()
+							v515()
+						end
+					}
+				end
+				function t33.Slider1(_, p122, p123, p124, p125, p126)
+					local t38 = {
+						Min = p123 or 0,
+						Max = p124 or 100
+					}
+
+					t38.Default = p125 or t38.Min
+
+					local v681 = p126 or function() end
+					local Frame11 = Instance.new("Frame")
+					local UIAspectRatioConstraint4 = Instance.new("UIAspectRatioConstraint")
+					local Frame12 = Instance.new("Frame")
+					local TextLabel8 = Instance.new("TextLabel")
+					local Frame13 = Instance.new("Frame")
+					local UICorner9 = Instance.new("UICorner")
+					local Frame14 = Instance.new("Frame")
+					local UICorner10 = Instance.new("UICorner")
+					local Frame15 = Instance.new("Frame")
+					local UICorner11 = Instance.new("UICorner")
+					local TextLabel9 = Instance.new("TextLabel")
+
+					Frame11.Name = "Slider"
+					Frame11.Parent = Frame8
+					Frame11.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					Frame11.BackgroundTransparency = 1
+					Frame11.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					Frame11.BorderSizePixel = 0
+					Frame11.Size = UDim2.new(0.980000019, 0, 0.5, 0)
+					Frame11.ZIndex = 5
+					UIAspectRatioConstraint4.Parent = Frame11
+					UIAspectRatioConstraint4.AspectRatio = 12
+					UIAspectRatioConstraint4.AspectType = Enum.AspectType.ScaleWithParentSize
+					Frame12.Name = "MainFrame"
+					Frame12.Parent = Frame11
+					Frame12.AnchorPoint = Vector2.new(0.5, 0)
+					Frame12.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					Frame12.BackgroundTransparency = 1
+					Frame12.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					Frame12.BorderSizePixel = 0
+					Frame12.Position = UDim2.new(0.5, 0, 0, 0)
+					Frame12.Size = UDim2.new(0.949999988, 0, 1, 0)
+					Frame12.ZIndex = 6
+					TextLabel8.Name = "Text"
+					TextLabel8.Parent = Frame12
+					TextLabel8.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					TextLabel8.BackgroundTransparency = 1
+					TextLabel8.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					TextLabel8.BorderSizePixel = 0
+					TextLabel8.Position = UDim2.new(0.00999999978, 0, 0, 0)
+					TextLabel8.Size = UDim2.new(0.959999979, 0, 0.5, 0)
+					TextLabel8.ZIndex = 6
+					TextLabel8.Font = Enum.Font.GothamBold
+					TextLabel8.Text = p122 or "Slider"
+					TextLabel8.TextColor3 = Color3.fromRGB(255, 255, 255)
+					TextLabel8.TextScaled = true
+					TextLabel8.TextSize = 14
+					TextLabel8.TextWrapped = true
+					TextLabel8.TextXAlignment = Enum.TextXAlignment.Left
+					Frame13.Name = "System"
+					Frame13.Parent = Frame12
+					Frame13.AnchorPoint = Vector2.new(0.5, 0.5)
+					Frame13.BackgroundColor3 = Color3.fromRGB(76, 81, 82)
+					Frame13.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					Frame13.BorderSizePixel = 0
+					Frame13.Position = UDim2.new(0.5, 0, 0.699999988, 0)
+					Frame13.Size = UDim2.new(0.970000029, 0, 0.194999993, 0)
+					Frame13.ZIndex = 6
+					UICorner9.CornerRadius = UDim.new(1, 0)
+					UICorner9.Parent = Frame13
+					Frame14.Name = "Slide"
+					Frame14.Parent = Frame13
+					Frame14.BackgroundColor3 = t29.Config.MainColor
+					Frame14.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					Frame14.BorderSizePixel = 0
+					Frame14.Size = UDim2.new(0.100000001, 0, 1, 0)
+					Frame14.ZIndex = 8
+					UICorner10.CornerRadius = UDim.new(1, 0)
+					UICorner10.Parent = Frame14
+					Frame15.Name = "Control"
+					Frame15.Parent = Frame14
+					Frame15.AnchorPoint = Vector2.new(0.5, 0.5)
+					Frame15.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					Frame15.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					Frame15.BorderSizePixel = 0
+					Frame15.Position = UDim2.new(1, 0, 0.5, 0)
+					Frame15.Size = UDim2.new(1.64999998, 0, 2.6500001, 0)
+					Frame15.SizeConstraint = Enum.SizeConstraint.RelativeYY
+					Frame15.ZIndex = 8
+					UICorner11.CornerRadius = UDim.new(0.5, 0)
+					UICorner11.Parent = Frame15
+					TextLabel9.Name = "ValueText"
+					TextLabel9.Parent = Frame12
+					TextLabel9.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					TextLabel9.BackgroundTransparency = 1
+					TextLabel9.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					TextLabel9.BorderSizePixel = 0
+					TextLabel9.Position = UDim2.new(0.6910429, 0, 0, 0)
+					TextLabel9.Size = UDim2.new(0.27895698, 0, 0, 0)
+					TextLabel9.ZIndex = 6
+					TextLabel9.Font = Enum.Font.GothamBold
+					TextLabel9.Text = tostring(t38.Default) .. tostring(t38.VALUE)
+					TextLabel9.TextColor3 = Color3.fromRGB(255, 255, 255)
+					TextLabel9.TextScaled = true
+					TextLabel9.TextSize = 14
+					TextLabel9.TextWrapped = true
+					TextLabel9.TextXAlignment = Enum.TextXAlignment.Right
+					TextLabel9.TextTransparency = 1
+					TweenService2:Create(Frame14, TweenInfo.new(0.1), {
+						Size = UDim2.fromScale(t38.Default / t38.Max, 1)
+					}):Play()
+
+					local u693 = false
+
+					local function v694(p127)
+						local v695 = math.clamp((p127.Position.X - Frame13.AbsolutePosition.X) / Frame13.AbsoluteSize.X, 0, 1)
+						local v696 = math.floor((t38.Max - t38.Min) * v695 + t38.Min)
+						local uDim2 = UDim2.fromScale(v695, 1)
+
+						TextLabel9.Text = tostring(v696) .. tostring(t38.VALUE)
+						TweenService2:Create(Frame14, TweenInfo.new(0.1), {
+							Size = uDim2
+						}):Play()
+						v681(v696)
+					end
+
+					Frame12.InputBegan:Connect(function(input)
+						if not (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
+							return
+						end
+
+						u693 = true
+						TweenService2:Create(TextLabel9, TweenInfo.new(0.1), {
+							Size = UDim2.new(0.27895698, 0, 0.5, 0),
+							TextTransparency = 0.1
+						}):Play()
+						v694(input)
+					end)
+					Frame12.InputEnded:Connect(function(input)
+						if not (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
+							return
+						end
+
+						u693 = false
+					end)
+					bind(UserInputService2.InputChanged, function(input)
+						if not (u693 and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch)) then
+							return
+						end
+
+						v694(input)
+					end)
+
+					return {
+						Text = function(_, ...)
+							TextLabel8.Text = tostring(...)
+						end,
+						Value = function(_, p128)
+							TextLabel9.Text = tostring(p128) .. tostring(t38.VALUE)
+							v681(p128)
+						end,
+						Fire = function(_, ...)
+							v681(...)
+						end,
+						Delete = function(_)
+							TextButton:Destroy()
+							v515()
+						end
+					}
+				end
+				function t33.Dropdown1(_, p129, _, p130, p131)
+					local Default = nil
+					local DropdownInfo = nil
+					local Frame11 = Instance.new("Frame")
+					local UIAspectRatioConstraint4 = Instance.new("UIAspectRatioConstraint")
+					local TextLabel8 = Instance.new("TextLabel")
+					local UIAspectRatioConstraint5 = Instance.new("UIAspectRatioConstraint")
+					local UIListLayout3 = Instance.new("UIListLayout")
+					local Frame12 = Instance.new("Frame")
+					local UIStroke3 = Instance.new("UIStroke")
+					local UIGradient3 = Instance.new("UIGradient")
+					local UICorner9 = Instance.new("UICorner")
+					local Frame13 = Instance.new("Frame")
+					local UIAspectRatioConstraint6 = Instance.new("UIAspectRatioConstraint")
+					local ImageLabel7 = Instance.new("ImageLabel")
+					local TextLabel9 = Instance.new("TextLabel")
+					local UIGradient4 = Instance.new("UIGradient")
+					local UIListLayout4 = Instance.new("UIListLayout")
+					local ScrollingFrame3 = Instance.new("ScrollingFrame")
+					local UIAspectRatioConstraint7 = Instance.new("UIAspectRatioConstraint")
+					local UIListLayout5 = Instance.new("UIListLayout")
+					local v716 = p131 or function() end
+
+					v383(ScrollingFrame3)
+
+					local function v717(p132)
+						if typeof(p132) == "table" then
+							local s31 = ""
+
+							for _, v in ipairs_(p132) do
+								s31 = s31 .. " " .. tostring(v) .. " ,"
+							end
+
+							return s31:sub(0, #s31 - 1)
+						else
+							return tostring(Default or "None")
+						end
+					end
+
+					Frame11.Name = "Dropdown"
+					Frame11.Parent = Frame8
+					Frame11.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					Frame11.BackgroundTransparency = 1
+					Frame11.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					Frame11.BorderSizePixel = 0
+					Frame11.Size = UDim2.new(0.980000019, 0, 0.5, 0)
+					Frame11.ZIndex = 5
+					UIAspectRatioConstraint4.Parent = Frame11
+					UIAspectRatioConstraint4.AspectRatio = 6.5
+					UIAspectRatioConstraint4.AspectType = Enum.AspectType.ScaleWithParentSize
+					TextLabel8.Name = "Text"
+					TextLabel8.Parent = Frame11
+					TextLabel8.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					TextLabel8.BackgroundTransparency = 1
+					TextLabel8.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					TextLabel8.BorderSizePixel = 0
+					TextLabel8.Size = UDim2.new(0.959999979, 0, 0.5, 0)
+					TextLabel8.ZIndex = 6
+					TextLabel8.Font = Enum.Font.GothamBold
+					TextLabel8.Text = p129 or "Select Gays"
+					TextLabel8.TextColor3 = Color3.fromRGB(255, 255, 255)
+					TextLabel8.TextScaled = true
+					TextLabel8.TextSize = 14
+					TextLabel8.TextWrapped = true
+					TextLabel8.TextXAlignment = Enum.TextXAlignment.Left
+					UIAspectRatioConstraint5.Parent = TextLabel8
+					UIAspectRatioConstraint5.AspectRatio = 22
+					UIAspectRatioConstraint5.AspectType = Enum.AspectType.ScaleWithParentSize
+					UIListLayout3.Parent = Frame11
+					UIListLayout3.HorizontalAlignment = Enum.HorizontalAlignment.Center
+					UIListLayout3.SortOrder = Enum.SortOrder.LayoutOrder
+					UIListLayout3.Padding = UDim.new(0, 3)
+					Frame12.Name = "DropFrame"
+					Frame12.Parent = Frame11
+					Frame12.BackgroundColor3 = Color3.fromRGB(24, 24, 24)
+					Frame12.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					Frame12.BorderSizePixel = 0
+					Frame12.ClipsDescendants = true
+					Frame12.Position = UDim2.new(0.0200000405, 0, 0.373297691, 0)
+					Frame12.Size = UDim2.new(0.959999979, 0, 0.550000012, 0)
+					Frame12.ZIndex = 6
+					UIStroke3.Color = Color3.fromRGB(37, 37, 37)
+					UIStroke3.Parent = Frame12
+					UIGradient3.Transparency = NumberSequence.new({
+						NumberSequenceKeypoint.new(0, 0.68),
+						NumberSequenceKeypoint.new(0.2, 0),
+						NumberSequenceKeypoint.new(0.8, 0),
+						NumberSequenceKeypoint.new(1, 0.67)
+					})
+					UIGradient3.Parent = UIStroke3
+					UICorner9.CornerRadius = UDim.new(0, 2)
+					UICorner9.Parent = Frame12
+					Frame13.Name = "Header"
+					Frame13.Parent = Frame12
+					Frame13.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					Frame13.BackgroundTransparency = 1
+					Frame13.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					Frame13.BorderSizePixel = 0
+					Frame13.Size = UDim2.new(0.925000012, 0, 1, 0)
+					Frame13.ZIndex = 7
+					UIAspectRatioConstraint6.Parent = Frame13
+					UIAspectRatioConstraint6.AspectRatio = 12
+					UIAspectRatioConstraint6.AspectType = Enum.AspectType.ScaleWithParentSize
+					ImageLabel7.Name = "Icon"
+					ImageLabel7.Parent = Frame13
+					ImageLabel7.AnchorPoint = Vector2.new(0.5, 0.5)
+					ImageLabel7.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					ImageLabel7.BackgroundTransparency = 1
+					ImageLabel7.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					ImageLabel7.BorderSizePixel = 0
+					ImageLabel7.Position = UDim2.new(0.939999998, 0, 0.5, 0)
+					ImageLabel7.Size = UDim2.new(0.899999976, 0, 0.899999976, 0)
+					ImageLabel7.SizeConstraint = Enum.SizeConstraint.RelativeYY
+					ImageLabel7.ZIndex = 7
+					ImageLabel7.Image = "rbxassetid://7733717447"
+					TextLabel9.Name = "SelectText"
+					TextLabel9.Parent = Frame13
+					TextLabel9.AnchorPoint = Vector2.new(0.5, 0.5)
+					TextLabel9.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					TextLabel9.BackgroundTransparency = 1
+					TextLabel9.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					TextLabel9.BorderSizePixel = 0
+					TextLabel9.Position = UDim2.new(0.437301666, 0, 0.499999493, 0)
+					TextLabel9.Size = UDim2.new(0.864019156, 0, 0.550000012, 0)
+					TextLabel9.ZIndex = 8
+					TextLabel9.Font = Enum.Font.GothamBold
+					TextLabel9.Text = v717(Default or "None")
+					TextLabel9.TextColor3 = Color3.fromRGB(255, 255, 255)
+					TextLabel9.TextScaled = true
+					TextLabel9.TextSize = 14
+					TextLabel9.TextTransparency = 0.5
+					TextLabel9.TextWrapped = true
+					TextLabel9.TextXAlignment = Enum.TextXAlignment.Left
+					UIGradient4.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.9, 0), NumberSequenceKeypoint.new(1, 1) })
+					UIGradient4.Parent = TextLabel9
+					UIListLayout4.Parent = Frame12
+					UIListLayout4.HorizontalAlignment = Enum.HorizontalAlignment.Center
+					UIListLayout4.SortOrder = Enum.SortOrder.LayoutOrder
+					UIListLayout4.Padding = UDim.new(0, 3)
+					ScrollingFrame3.Parent = Frame12
+					ScrollingFrame3.Active = true
+					ScrollingFrame3.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+					ScrollingFrame3.BackgroundTransparency = 1
+					ScrollingFrame3.BorderColor3 = Color3.fromRGB(0, 0, 0)
+					ScrollingFrame3.BorderSizePixel = 0
+					ScrollingFrame3.Size = UDim2.new(1, 0, 5.6500001, 0)
+					ScrollingFrame3.ZIndex = 6
+					ScrollingFrame3.ScrollBarThickness = 0
+					UIAspectRatioConstraint7.Parent = ScrollingFrame3
+					UIAspectRatioConstraint7.AspectRatio = 1.95
+					UIAspectRatioConstraint7.AspectType = Enum.AspectType.ScaleWithParentSize
+					UIListLayout5.Parent = ScrollingFrame3
+					UIListLayout5.HorizontalAlignment = Enum.HorizontalAlignment.Center
+					UIListLayout5.SortOrder = Enum.SortOrder.LayoutOrder
+					UIListLayout5.Padding = UDim.new(0, 3)
+					UIAspectRatioConstraint4:GetPropertyChangedSignal("AspectRatio"):Connect(v515)
+					Frame12:GetPropertyChangedSignal("Size"):Connect(function()
+						if Frame12.Size.Y.Scale < 0.85 then
+							ScrollingFrame3.Visible = false
+						else
+							ScrollingFrame3.Visible = true
+						end
+					end)
+
+					local function v721(p133)
+						if p133 then
+							TweenService2:Create(UIAspectRatioConstraint4, TweenInfo.new(0.3), {
+								AspectRatio = 1.5
+							}):Play()
+							TweenService2:Create(Frame12, TweenInfo.new(0.3), {
+								Size = UDim2.fromScale(0.96, 0.9)
+							}):Play()
+							TweenService2:Create(ImageLabel7, TweenInfo.new(0.3), {
+								ImageColor3 = t29.Config.MainColor,
+								Size = UDim2.new(0.959999976, 0, 0.959999976, 0)
+							}):Play()
+						else
+							TweenService2:Create(UIAspectRatioConstraint4, TweenInfo.new(0.3), {
+								AspectRatio = 6.5
+							}):Play()
+							TweenService2:Create(Frame12, TweenInfo.new(0.3), {
+								Size = UDim2.fromScale(0.96, 0.55)
+							}):Play()
+							TweenService2:Create(ImageLabel7, TweenInfo.new(0.3), {
+								ImageColor3 = Color3.fromRGB(255, 255, 255),
+								Size = UDim2.new(0.899999976, 0, 0.899999976, 0)
+							}):Play()
+						end
+					end
+
+					v721(false)
+
+					local t39 = {}
+					local u723 = false
+					local v724 = typeof(t39) ~= "table" and { t39 } or t39
+
+					local function v725(p134)
+						local Frame14 = Instance.new("Frame")
+						local UIAspectRatioConstraint8 = Instance.new("UIAspectRatioConstraint")
+						local Frame15 = Instance.new("Frame")
+						local UICorner10 = Instance.new("UICorner")
+						local TextLabel10 = Instance.new("TextLabel")
+						local Frame16 = Instance.new("Frame")
+						local UICorner11 = Instance.new("UICorner")
+						local ImageLabel8 = Instance.new("ImageLabel")
+						local Frame17 = Instance.new("Frame")
+						local UIGradient5 = Instance.new("UIGradient")
+						local UICorner12 = Instance.new("UICorner")
+
+						Frame14.Name = "DropdownObject"
+						Frame14.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+						Frame14.BackgroundTransparency = 1
+						Frame14.BorderColor3 = Color3.fromRGB(0, 0, 0)
+						Frame14.BorderSizePixel = 0
+						Frame14.Size = UDim2.new(0.980000019, 0, 0.5, 0)
+						Frame14.ZIndex = 5
+						UIAspectRatioConstraint8.Parent = Frame14
+						UIAspectRatioConstraint8.AspectRatio = 11.5
+						UIAspectRatioConstraint8.AspectType = Enum.AspectType.ScaleWithParentSize
+						Frame15.Name = "MainFrame"
+						Frame15.Parent = Frame14
+						Frame15.AnchorPoint = Vector2.new(0.5, 0)
+						Frame15.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+						Frame15.BackgroundTransparency = 1
+						Frame15.BorderColor3 = Color3.fromRGB(0, 0, 0)
+						Frame15.BorderSizePixel = 0
+						Frame15.Position = UDim2.new(0.409999996, 0, 0, 0)
+						Frame15.Size = UDim2.new(0.800000012, 0, 1, 0)
+						Frame15.ZIndex = 6
+						UICorner10.CornerRadius = UDim.new(0, 3)
+						UICorner10.Parent = Frame15
+						TextLabel10.Name = "Text"
+						TextLabel10.Parent = Frame15
+						TextLabel10.AnchorPoint = Vector2.new(0.5, 0.5)
+						TextLabel10.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+						TextLabel10.BackgroundTransparency = 1
+						TextLabel10.BorderColor3 = Color3.fromRGB(0, 0, 0)
+						TextLabel10.BorderSizePixel = 0
+						TextLabel10.Position = UDim2.new(0.75, 0, 0.5, 0)
+						TextLabel10.Size = UDim2.new(1.12300003, 0, 0.524999976, 0)
+						TextLabel10.ZIndex = 6
+						TextLabel10.Font = Enum.Font.GothamBold
+						TextLabel10.Text = tostring(p134)
+						TextLabel10.TextColor3 = Color3.fromRGB(255, 255, 255)
+						TextLabel10.TextScaled = true
+						TextLabel10.TextSize = 14
+						TextLabel10.TextWrapped = true
+						TextLabel10.TextXAlignment = Enum.TextXAlignment.Left
+						Frame16.Name = "System"
+						Frame16.Parent = Frame15
+						Frame16.AnchorPoint = Vector2.new(0.5, 0.5)
+						Frame16.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+						Frame16.BorderColor3 = Color3.fromRGB(0, 0, 0)
+						Frame16.BorderSizePixel = 0
+						Frame16.Position = UDim2.new(0.109999999, 0, 0.5, 0)
+						Frame16.Size = UDim2.new(0.824999988, 0, 0.824999988, 0)
+						Frame16.SizeConstraint = Enum.SizeConstraint.RelativeYY
+						Frame16.ZIndex = 6
+						UICorner11.CornerRadius = UDim.new(0, 3)
+						UICorner11.Parent = Frame16
+						ImageLabel8.Name = "TurnOn"
+						ImageLabel8.Parent = Frame16
+						ImageLabel8.AnchorPoint = Vector2.new(0.5, 0.5)
+						ImageLabel8.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+						ImageLabel8.BackgroundTransparency = 1
+						ImageLabel8.BorderColor3 = Color3.fromRGB(0, 0, 0)
+						ImageLabel8.BorderSizePixel = 0
+						ImageLabel8.Position = UDim2.new(0.5, 0, 0.5, 0)
+						ImageLabel8.Size = UDim2.new(0.800000012, 0, 0.800000012, 0)
+						ImageLabel8.ZIndex = 7
+						ImageLabel8.Image = "rbxassetid://3944680095"
+						ImageLabel8.ImageColor3 = Color3.fromRGB(0, 0, 0)
+						ImageLabel8.ImageTransparency = 1
+						Frame17.Name = "Box"
+						Frame17.Parent = Frame16
+						Frame17.AnchorPoint = Vector2.new(0.5, 0.5)
+						Frame17.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+						Frame17.BorderColor3 = Color3.fromRGB(0, 0, 0)
+						Frame17.BorderSizePixel = 0
+						Frame17.Position = UDim2.new(0.5, 0, 0.5, 0)
+						Frame17.ZIndex = 6
+						UIGradient5.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, t29.Config.MainColor), ColorSequenceKeypoint.new(1, t29.Config.DropColor) })
+						UIGradient5.Rotation = 45
+						UIGradient5.Parent = Frame17
+						UICorner12.CornerRadius = UDim.new(0, 4)
+						UICorner12.Parent = Frame17
+
+						return Frame14, function(p135)
+							if p135 then
+								TweenService2:Create(ImageLabel8, TweenInfo.new(0.4), {
+									ImageTransparency = 0
+								}):Play()
+								TweenService2:Create(Frame17, TweenInfo.new(0.3), {
+									Size = UDim2.fromScale(1, 1)
+								}):Play()
+								TweenService2:Create(ImageLabel8, TweenInfo.new(0.55), {
+									ImageColor3 = t29.Config.MainColor
+								}):Play()
+							else
+								TweenService2:Create(ImageLabel8, TweenInfo.new(0.4), {
+									ImageTransparency = 1
+								}):Play()
+								TweenService2:Create(Frame17, TweenInfo.new(0.3), {
+									Size = UDim2.fromScale(0, 0)
+								}):Play()
+								TweenService2:Create(ImageLabel8, TweenInfo.new(0.555), {
+									ImageColor3 = Color3.fromRGB(0, 0, 0)
+								}):Play()
+							end
+						end
+					end
+					local function v737()
+						for _, child in ipairs_(ScrollingFrame3:GetChildren()) do
+							if child:IsA("Frame") then
+								child:Destroy()
+							end
+						end
+
+						ScrollingFrame3:SetAttribute("Key", tostring(math.random(1, 1000)))
+
+						for k, v in pairs_(DropdownInfo) do
+							local v742, v743 = v725(tostring(v))
+							local u744 = false
+							local n7 = 0
+
+							v742.Parent = ScrollingFrame3
+
+							if k == Default or v == Default then
+								v743(true)
+								table.insert(v724, v)
+								u744 = true
+							else
+								v743(false)
+							end
+
+							createTextButton(v742).MouseButton1Click:Connect(function()
+								u744 = not u744
+
+								if u744 then
+									if not (p130 >= #v724 + 1) then
+										u744 = not u744
+
+										return
+									end
+
+									if table.find(v724, v) then
+										v743(u744)
+										TextLabel9.Text = v717(v724)
+										v716(v724, v)
+
+										return
+									end
+
+									table.insert(v724, v)
+									n7 = #v724
+								else
+									for k2, v2 in ipairs_(v724) do
+										if v2 == v then
+											table.remove(v724, k2)
+										end
+									end
+								end
+
+								v743(u744)
+								TextLabel9.Text = v717(v724)
+								v716(v724, v)
+							end)
+						end
+					end
+
+					v737()
+					createTextButton(Frame13).MouseButton1Click:Connect(function()
+						u723 = not u723
+						v721(u723)
+					end)
+
+					return {
+						Text = function(_, ...)
+							TextLabel8.Text = tostring(...)
+						end,
+						Refresh = function(_, p136)
+							DropdownInfo = p136
+							v737()
+						end,
+						Fire = function(_, ...)
+							v716(...)
+						end,
+						Delete = function(_)
+							TextButton:Destroy()
+							v515()
+						end
+					}
+				end
+
+				-- Todos os componentes passam a aceitar :Destroy() (apelido de :Delete()) e :Set() (apelido de :Value()).
+				local function withAliases(method)
+					return function(self, ...)
+						local component = method(self, ...)
+
+						if type(component) == "table" then
+							if component.Delete and not component.Destroy then
+								component.Destroy = component.Delete
+							end
+
+							if component.Value and not component.Set then
+								component.Set = component.Value
+							end
+						end
+
+						return component
+					end
+				end
+
+				for _, methodName in ipairs_({ "AddLabel", "Textbox", "Toggle1", "AddToggle1", "AddToggle", "MultiDropdown", "AddDropdown", "Slider", "Button", "Slider1", "Dropdown1" }) do
+					if type(t33[methodName]) == "function" then
+						t33[methodName] = withAliases(t33[methodName])
+					end
+				end
+
+				return t33
+			end
+
+			return t32
+		end
+
+		return t31
+	end
+
+	function t30.Destroy(_)
+		if destroyed then
+			return
+		end
+
+		destroyed = true
+
+		for _, connection in ipairs_(conns) do
+			pcall(function()
+				connection:Disconnect()
+			end)
+		end
+
+		table.clear(conns)
+
+		if ScreenGui2 then
+			pcall(function()
+				ScreenGui2:Destroy()
+			end)
+		end
+
+		pcall(function()
+			ScreenGui:Destroy()
+		end)
+
+		for i = #t29.Windows, 1, -1 do
+			if t29.Windows[i] == t30 then
+				table.remove(t29.Windows, i)
+			end
+		end
+	end
+
+	table.insert(t29.Windows, t30)
+
+	return t30
+end
+return t29
